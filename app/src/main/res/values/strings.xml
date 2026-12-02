@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ABC ScreenTalk</string>
+    <string name="service_description">Binabasa nang malakas ang nasa screen: mga button, teksto, at notification.</string>
+    <string name="main_info">ABC ScreenTalk. Para gamitin ito, buksan ang Accessibility settings, hanapin ang ABC ScreenTalk, at i-on ito.</string>
+    <string name="open_settings">Buksan ang Accessibility settings</string>
+</resources>
