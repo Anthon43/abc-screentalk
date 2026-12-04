@@ -2,7 +2,10 @@ package com.abc.screentalk
 
 import android.accessibilityservice.AccessibilityGestureEvent
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Context
 import android.speech.tts.TextToSpeech
+import android.speech.tts.TtsEngines
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.util.Locale
@@ -13,41 +16,62 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     private var ttsReady = false
     private var lastText = ""
     private var lastTime = 0L
+    private val wordBuffer = StringBuilder()
+
+    private lateinit var prefs: android.content.SharedPreferences
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        tts = TextToSpeech(this, this)
+        prefs = getSharedPreferences("abc_screentalk_settings", Context.MODE_PRIVATE)
+
+        applyTouchExplorationSetting()
+
+        // Kunin ang naka-save na engine; kung wala pang napili ang user,
+        // awtomatikong piliin ang unang di-Google na engine na naka-install
+        var engineName = prefs.getString("engine", null)
+        if (engineName == null) {
+            val available = TtsEngines(this).engines
+            engineName = EngineUtils.pickDefault(available)?.name
+        }
+
+        tts = if (engineName != null) TextToSpeech(this, this, engineName) else TextToSpeech(this, this)
+    }
+
+    private fun applyTouchExplorationSetting() {
+        val enabled = prefs.getBoolean("touch_exploration", true)
+        val info = serviceInfo ?: AccessibilityServiceInfo()
+        info.flags = if (enabled) {
+            info.flags or AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+        } else {
+            info.flags and AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE.inv()
+        }
+        serviceInfo = info
     }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             tts?.setLanguage(Locale.getDefault())
+            tts?.setSpeechRate(prefs.getFloat("rate", 1.0f))
+            tts?.setPitch(prefs.getFloat("pitch", 1.0f))
             ttsReady = true
             speak("ABC ScreenTalk is on", true)
         }
     }
 
-    // ---------------------------------------------------------------
-    // Mga pangyayari mula sa sistema
-    // ---------------------------------------------------------------
-
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || !ttsReady) return
 
         when (event.eventType) {
-            // Kapag nalipat ang focus sa isang elemento, basahin ito
             AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> {
                 val node = event.source
                 if (node != null) speak(describeNode(node), true)
             }
 
-            // Kapag hinawakan o ginalaw ng daliri ang screen (touch exploration)
             AccessibilityEvent.TYPE_VIEW_HOVER_ENTER -> {
                 val node = event.source
                 if (node != null) focusUnder(node)
             }
 
-            // Bagong screen o bagong window
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 speak(describeEvent(event), true)
             }
@@ -57,14 +81,10 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             }
 
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
-                speak(typedText(event), true)
+                handleTyping(event)
             }
         }
     }
-
-    // ---------------------------------------------------------------
-    // Mga galaw (swipe)
-    // ---------------------------------------------------------------
 
     override fun onGesture(gestureEvent: AccessibilityGestureEvent): Boolean {
         return handleGesture(gestureEvent.gestureId)
@@ -76,30 +96,67 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     }
 
     private fun handleGesture(gestureId: Int): Boolean {
-        return when (gestureId) {
-            // Swipe pakanan: susunod na elemento
-            AccessibilityService.GESTURE_SWIPE_RIGHT -> move(true)
-
-            // Swipe pakaliwa: nakaraang elemento
-            AccessibilityService.GESTURE_SWIPE_LEFT -> move(false)
-
-            // Swipe pataas, tapos pakaliwa: Back
+        when (gestureId) {
             AccessibilityService.GESTURE_SWIPE_UP_AND_LEFT -> {
                 performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-                true
+                return true
             }
-
-            // Swipe pababa, tapos pakaliwa: Home
             AccessibilityService.GESTURE_SWIPE_DOWN_AND_LEFT -> {
                 performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
-                true
+                return true
             }
-
-            else -> false
         }
+
+        val prefKey = when (gestureId) {
+            AccessibilityService.GESTURE_SWIPE_RIGHT -> "gesture_swipe_right"
+            AccessibilityService.GESTURE_SWIPE_LEFT -> "gesture_swipe_left"
+            AccessibilityService.GESTURE_SWIPE_UP -> "gesture_swipe_up"
+            AccessibilityService.GESTURE_SWIPE_DOWN -> "gesture_swipe_down"
+            AccessibilityService.GESTURE_2_FINGER_SWIPE_DOWN -> "gesture_two_finger_down"
+            else -> return false
+        }
+
+        val defaultAction = when (prefKey) {
+            "gesture_swipe_right" -> "next_item"
+            "gesture_swipe_left" -> "previous_item"
+            "gesture_swipe_up" -> "stop_speech"
+            "gesture_swipe_down" -> "read_from_top"
+            else -> "notifications"
+        }
+
+        val action = prefs.getString(prefKey, defaultAction)
+        return performAction(action ?: defaultAction)
     }
 
-    // Lumipat sa susunod o nakaraang elemento
+    private fun performAction(action: String): Boolean {
+        when (action) {
+            "next_item" -> move(true)
+            "previous_item" -> move(false)
+            "stop_speech" -> tts?.stop()
+            "read_from_top" -> readFromTop()
+            "notifications" -> performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+            "none" -> { /* walang gagawin */ }
+        }
+        return true
+    }
+
+    private fun readFromTop() {
+        val root = rootInActiveWindow
+        if (root == null) {
+            speak("Nothing on screen", true)
+            return
+        }
+        val items = ArrayList<AccessibilityNodeInfo>()
+        collect(root, items, false)
+        if (items.isEmpty()) {
+            speak("No items", true)
+            return
+        }
+        val full = items.joinToString(". ") { describeNode(it) }
+        speak(full, true)
+        items[0].performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+    }
+
     private fun move(forward: Boolean): Boolean {
         val root = rootInActiveWindow
         if (root == null) {
@@ -114,7 +171,6 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             return true
         }
 
-        // Hanapin kung nasaang elemento ang focus ngayon
         var index = -1
         val current = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
         if (current != null) {
@@ -133,7 +189,6 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             index - 1
         }
 
-        // Nasa dulo na: subukang mag-scroll
         if (next < 0 || next >= items.size) {
             val scrolled = scrollFrom(current ?: items[0], forward)
             speak(
@@ -165,11 +220,6 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         return false
     }
 
-    // ---------------------------------------------------------------
-    // Paghahanap ng mga elemento sa screen
-    // ---------------------------------------------------------------
-
-    // Kinokolekta ang mga elementong puwedeng i-focus, ayon sa pagkakasunod sa screen
     private fun collect(
         node: AccessibilityNodeInfo,
         out: MutableList<AccessibilityNodeInfo>,
@@ -192,7 +242,6 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         }
     }
 
-    // Hanapin ang elementong dapat i-focus kapag hinawakan ang isang bahagi ng screen
     private fun findTarget(start: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         var n: AccessibilityNodeInfo? = start
         var depth = 0
@@ -215,11 +264,6 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         return !node.text.isNullOrBlank() || !node.contentDescription.isNullOrBlank()
     }
 
-    // ---------------------------------------------------------------
-    // Ang sasabihin
-    // ---------------------------------------------------------------
-
-    // Pangalan ng elemento: sariling teksto, o teksto ng mga laman nito
     private fun labelOf(node: AccessibilityNodeInfo, depth: Int): String {
         val t = node.text
         if (!t.isNullOrBlank()) return t.toString()
@@ -236,7 +280,6 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         return parts.joinToString(", ")
     }
 
-    // Pangalan + uri + estado ng elemento
     private fun describeNode(node: AccessibilityNodeInfo): String {
         val parts = mutableListOf<String>()
 
@@ -275,11 +318,10 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         return parts.joinToString(", ")
     }
 
-    // Para sa pamagat ng bagong screen at mga notification
     private fun describeEvent(event: AccessibilityEvent): String {
         val parts = mutableListOf<String>()
 
-        event.text?.forEach { t ->
+        event.text.forEach { t ->
             if (!t.isNullOrBlank()) parts.add(t.toString())
         }
 
@@ -291,16 +333,30 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         return parts.joinToString(", ")
     }
 
-    // Binabasa ang bagong titik na tinype
-    private fun typedText(event: AccessibilityEvent): String {
-        if (event.isPassword) return "star"
-        val full = event.text?.joinToString("") ?: return ""
+    private fun handleTyping(event: AccessibilityEvent) {
+        if (event.isPassword) {
+            speak("star", true)
+            return
+        }
+
+        val full = event.text.joinToString("")
         val start = event.fromIndex
         val end = start + event.addedCount
-        return if (event.addedCount in 1..20 && start >= 0 && end <= full.length) {
-            full.substring(start, end)
+        if (event.addedCount !in 1..20 || start < 0 || end > full.length) return
+
+        val added = full.substring(start, end)
+
+        if (added == " " || added == "\n") {
+            if (wordBuffer.isNotEmpty()) {
+                speak(wordBuffer.toString(), true)
+                wordBuffer.clear()
+            }
+        } else if (event.addedCount == 1) {
+            wordBuffer.append(added)
+            speak(added, true)
         } else {
-            ""
+            wordBuffer.clear()
+            speak(added, true)
         }
     }
 

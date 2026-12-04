@@ -1,7 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ABC ScreenTalk</string>
-    <string name="service_description">Binabasa nang malakas ang nasa screen: mga button, teksto, at notification.</string>
-    <string name="main_info">ABC ScreenTalk. Para gamitin ito, buksan ang Accessibility settings, hanapin ang ABC ScreenTalk, at i-on ito.</string>
-    <string name="open_settings">Buksan ang Accessibility settings</string>
+    <string name="service_description">Reads screen content aloud: buttons, text, and notifications.</string>
+    <string name="main_info">ABC ScreenTalk. To use it, open Accessibility settings, find ABC ScreenTalk, and turn it on.</string>
+    <string name="open_settings">Open Accessibility Settings</string>
+
+    <string name="voice_settings_title">Voice Settings</string>
+    <string name="speech_rate_label">Speech Rate</string>
+    <string name="pitch_label">Pitch</string>
+    <string name="engine_label">TTS Engine</string>
+    <string name="engine_note_auto_selected">A non-Google voice was selected automatically so ABC ScreenTalk sounds different from TalkBack. You can change it here anytime.</string>
+    <string name="engine_note_google_only">Only Google TTS is installed. Install a free TTS app like RHVoice or eSpeak NG from the Play Store for a different voice.</string>
+    <string name="test_voice">Test Voice</string>
+    <string name="test_voice_text">This is an example of your current voice.</string>
+    <string name="save_settings">Save</string>
+    <string name="saved_message">Settings saved</string>
+
+    <string name="touch_explore_title">Touch Exploration</string>
+    <string name="touch_explore_desc">When on, drag your finger to hear items. Double-tap to activate. When off, a single tap activates directly.</string>
+
+    <string name="gesture_settings_title">Gesture Settings</string>
+    <string name="gesture_swipe_right">Swipe Right</string>
+    <string name="gesture_swipe_left">Swipe Left</string>
+    <string name="gesture_swipe_up">Swipe Up</string>
+    <string name="gesture_swipe_down">Swipe Down</string>
+    <string name="gesture_two_finger_down">Two-Finger Swipe Down</string>
+
+    <string name="action_next_item">Next item</string>
+    <string name="action_previous_item">Previous item</string>
+    <string name="action_stop_speech">Stop speech</string>
+    <string name="action_read_from_top">Read from top</string>
+    <string name="action_notifications">Open notifications</string>
+    <string name="action_none">Do nothing</string>
+
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_done">Get Started</string>
+    <string name="tutorial_title_1">Welcome to ABC ScreenTalk</string>
+    <string name="tutorial_body_1">ABC ScreenTalk is your own screen reader. It reads screen content aloud so you can use your phone by listening instead of looking.</string>
+    <string name="tutorial_title_2">Turn It On</string>
+    <string name="tutorial_body_2">Tap \"Open Accessibility Settings\" on the main screen, find ABC ScreenTalk in the list, and turn the switch on.</string>
+    <string name="tutorial_title_3">Basic Gestures</string>
+    <string name="tutorial_body_3">Swipe right for the next item, swipe left for the previous item. Double-tap anywhere to activate the focused item. Drag your finger to explore the screen.</string>
+    <string name="tutorial_title_4">More Gestures</string>
+    <string name="tutorial_body_4">Swipe up to stop speech. Swipe down to read the screen from the top. Two fingers swiping down opens notifications. You can change what each gesture does in Settings.</string>
+
+    <string name="developer_key_label">Developer API Key</string>
+    <string name="developer_key_hint">Not required yet — for future features</string>
+
+    <string name="about_button">About</string>
+    <string name="whats_new_button">What\'s New</string>
+    <string name="about_title">About ABC ScreenTalk</string>
+    <string name="about_developer">Developed by Anthony Cadiente</string>
+    <string name="about_version_prefix">Version</string>
+    <string name="back_button">Back</string>
+
+    <string name="whats_new_title">What\'s New</string>
+    <string name="whats_new_content">Version 0.3\n- Auto-update check on launch\n- What\'s New screen\n- About screen\n- Developer API Key field in Settings\n- Automatically picks a non-Google voice when available\n\nVersion 0.2 (release build)\n- First-run tutorial\n- Customizable gestures in Settings\n- Touch exploration on/off toggle\n\nVersion 0.2\n- Voice settings: speech rate, pitch, TTS engine\n- Word-by-word reading while typing\n- New gestures: stop speech, read from top, open notifications\n- Switched to a permanently signed release build\n\nVersion 0.1\n- Swipe right/left to move between items\n- Double-tap to activate\n- Touch exploration (drag to hear items)\n- Back and Home gestures\n\nVersion 0.0\n- First working version: reads focused items, screen titles, and notifications aloud</string>
+
+    <string name="update_available_title">Update Available</string>
+    <string name="update_available_message">A new version of ABC ScreenTalk is available. Open the download page?</string>
+    <string name="update_yes">Open</string>
+    <string name="update_later">Later</string>
+    <string name="up_to_date">You have the latest version.</string>
 </resources>
