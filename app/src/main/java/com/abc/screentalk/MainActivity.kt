@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
+import android.speech.tts.TtsEngines
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
@@ -23,12 +24,11 @@ class MainActivity : Activity() {
 
     private lateinit var prefs: android.content.SharedPreferences
     private var tts: TextToSpeech? = null
-    private var engines: List<EngineUtils.EngineEntry> = emptyList()
+    private var engines: List<TextToSpeech.EngineInfo> = emptyList()
 
     private lateinit var rateBar: SeekBar
     private lateinit var pitchBar: SeekBar
     private lateinit var engineSpinner: Spinner
-    private lateinit var engineNote: TextView
     private lateinit var touchExploreCheck: CheckBox
     private lateinit var developerKeyField: EditText
 
@@ -94,6 +94,7 @@ class MainActivity : Activity() {
             setOnClickListener { startActivity(Intent(this@MainActivity, WhatsNewActivity::class.java)) }
         }
 
+        // --- Voice settings ---
         val voiceTitle = TextView(this).apply {
             text = getString(R.string.voice_settings_title)
             textSize = 20f
@@ -111,15 +112,12 @@ class MainActivity : Activity() {
         }
         val engineLabel = TextView(this).apply { text = getString(R.string.engine_label) }
         engineSpinner = Spinner(this)
-        engineNote = TextView(this).apply {
-            textSize = 14f
-            setPadding(0, 4, 0, 8)
-        }
         val testButton = Button(this).apply {
             text = getString(R.string.test_voice)
             setOnClickListener { testVoice() }
         }
 
+        // --- Touch exploration ---
         val touchTitle = TextView(this).apply {
             text = getString(R.string.touch_explore_title)
             textSize = 20f
@@ -134,12 +132,14 @@ class MainActivity : Activity() {
             isChecked = prefs.getBoolean("touch_exploration", true)
         }
 
+        // --- Gesture settings ---
         val gestureTitle = TextView(this).apply {
             text = getString(R.string.gesture_settings_title)
             textSize = 20f
             setPadding(0, 48, 0, 16)
         }
 
+        // --- Developer API key ---
         val devKeyLabel = TextView(this).apply {
             text = getString(R.string.developer_key_label)
             textSize = 20f
@@ -161,7 +161,6 @@ class MainActivity : Activity() {
         layout.addView(pitchBar)
         layout.addView(engineLabel)
         layout.addView(engineSpinner)
-        layout.addView(engineNote)
         layout.addView(testButton)
         layout.addView(touchTitle)
         layout.addView(touchDesc)
@@ -201,31 +200,6 @@ class MainActivity : Activity() {
         checkForUpdate()
     }
 
-    private fun loadEngines() {
-        engines = EngineUtils.listEngines(packageManager)
-        val names = engines.map { it.label }.toMutableList()
-        if (names.isEmpty()) names.add("Default")
-
-        engineSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
-
-        val savedEngine = prefs.getString("engine", null)
-        if (savedEngine != null) {
-            val savedIndex = engines.indexOfFirst { it.packageName == savedEngine }
-            if (savedIndex >= 0) engineSpinner.setSelection(savedIndex)
-        } else {
-            val suggested = EngineUtils.pickDefault(engines)
-            val suggestedIndex = engines.indexOf(suggested)
-            if (suggestedIndex >= 0) engineSpinner.setSelection(suggestedIndex)
-
-            val onlyGoogle = engines.size <= 1 || engines.all { it.packageName.contains("google", ignoreCase = true) }
-            engineNote.text = if (onlyGoogle) {
-                getString(R.string.engine_note_google_only)
-            } else {
-                getString(R.string.engine_note_auto_selected)
-            }
-        }
-    }
-
     private fun checkForUpdate() {
         val currentVersion = try {
             packageManager.getPackageInfo(packageName, 0).versionName
@@ -247,6 +221,19 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun loadEngines() {
+        val ttsEngines = TtsEngines(this)
+        engines = ttsEngines.engines
+        val names = engines.map { it.label }.toMutableList()
+        if (names.isEmpty()) names.add("Default")
+
+        engineSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+
+        val savedEngine = prefs.getString("engine", null)
+        val savedIndex = engines.indexOfFirst { it.name == savedEngine }
+        if (savedIndex >= 0) engineSpinner.setSelection(savedIndex)
+    }
+
     private fun testVoice() {
         val rate = (rateBar.progress + 25) / 100f
         val pitch = (pitchBar.progress + 25) / 100f
@@ -266,7 +253,7 @@ class MainActivity : Activity() {
 
         val selectedIndex = engineSpinner.selectedItemPosition
         if (selectedIndex >= 0 && selectedIndex < engines.size) {
-            editor.putString("engine", engines[selectedIndex].packageName)
+            editor.putString("engine", engines[selectedIndex].name)
         }
 
         for (i in gestureKeys.indices) {
@@ -278,7 +265,6 @@ class MainActivity : Activity() {
         }
 
         editor.apply()
-        engineNote.text = ""
         Toast.makeText(this, getString(R.string.saved_message), Toast.LENGTH_SHORT).show()
     }
 
