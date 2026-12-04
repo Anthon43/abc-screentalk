@@ -5,7 +5,6 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.speech.tts.TextToSpeech
-import android.speech.tts.TtsEngines
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.util.Locale
@@ -26,12 +25,10 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
         applyTouchExplorationSetting()
 
-        // Kunin ang naka-save na engine; kung wala pang napili ang user,
-        // awtomatikong piliin ang unang di-Google na engine na naka-install
         var engineName = prefs.getString("engine", null)
         if (engineName == null) {
-            val available = TtsEngines(this).engines
-            engineName = EngineUtils.pickDefault(available)?.name
+            val available = EngineUtils.listEngines(packageManager)
+            engineName = EngineUtils.pickDefault(available)?.packageName
         }
 
         tts = if (engineName != null) TextToSpeech(this, this, engineName) else TextToSpeech(this, this)
