@@ -4,10 +4,13 @@ import android.accessibilityservice.AccessibilityGestureEvent
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
-import android.speech.tts.TtsEngines
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 
 class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
@@ -19,6 +22,8 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     private val wordBuffer = StringBuilder()
 
     private lateinit var prefs: android.content.SharedPreferences
+    private val timeHandler = Handler(Looper.getMainLooper())
+    private var timeRunnable: Runnable? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -26,15 +31,15 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
         applyTouchExplorationSetting()
 
-        // Kunin ang naka-save na engine; kung wala pang napili ang user,
-        // awtomatikong piliin ang unang di-Google na engine na naka-install
         var engineName = prefs.getString("engine", null)
         if (engineName == null) {
-            val available = TtsEngines(this).engines
-            engineName = EngineUtils.pickDefault(available)?.name
+            val available = EngineUtils.listEngines(packageManager)
+            engineName = EngineUtils.pickDefault(available)?.packageName
         }
 
         tts = if (engineName != null) TextToSpeech(this, this, engineName) else TextToSpeech(this, this)
+
+        startTimeAnnouncementLoop()
     }
 
     private fun applyTouchExplorationSetting() {
@@ -46,6 +51,33 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             info.flags and AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE.inv()
         }
         serviceInfo = info
+    }
+
+    // ---------------------------------------------------------------
+    // Pagsasabi ng oras sa regular na interval
+    // ---------------------------------------------------------------
+
+    private fun startTimeAnnouncementLoop() {
+        timeRunnable?.let { timeHandler.removeCallbacks(it) }
+
+        val runnable = object : Runnable {
+            override fun run() {
+                val enabled = prefs.getBoolean("time_announce_enabled", false)
+                val intervalMinutes = prefs.getInt("time_announce_interval", 30)
+                val intervalMs = intervalMinutes * 60 * 1000L
+
+                if (enabled && ttsReady) {
+                    val now = Calendar.getInstance().time
+                    val formatted = SimpleDateFormat("h:mm a", Locale.getDefault()).format(now)
+                    speak(formatted, false)
+                }
+
+                // Muling mag-iskedyul gamit ang kasalukuyang setting, kahit nagbago ito
+                timeHandler.postDelayed(this, if (enabled) intervalMs else 60_000L)
+            }
+        }
+        timeRunnable = runnable
+        timeHandler.postDelayed(runnable, 60_000L)
     }
 
     override fun onInit(status: Int) {
@@ -260,8 +292,26 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         }
     }
 
+    // May label na ba, kasama na ang posibleng magamit na resource id
     private fun hasLabel(node: AccessibilityNodeInfo): Boolean {
-        return !node.text.isNullOrBlank() || !node.contentDescription.isNullOrBlank()
+        return !node.text.isNullOrBlank() ||
+            !node.contentDescription.isNullOrBlank() ||
+            resourceNameLabel(node) != null
+    }
+
+    // Kinukuha ang "pangalan" ng button mula sa internal na resource id nito
+    // Halimbawa: "com.example.app:id/btn_submit" -> "submit"
+    private fun resourceNameLabel(node: AccessibilityNodeInfo): String? {
+        val id = node.viewIdResourceName ?: return null
+        val entry = id.substringAfterLast("/", "")
+        if (entry.isBlank()) return null
+
+        val cleaned = entry
+            .replace(Regex("(?i)^(btn|button|img|icon|iv|tv|txt)_?"), "")
+            .replace("_", " ")
+            .trim()
+
+        return if (cleaned.isNotBlank()) cleaned else null
     }
 
     private fun labelOf(node: AccessibilityNodeInfo, depth: Int): String {
@@ -286,7 +336,8 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         val label = if (node.isPassword) {
             node.hintText?.toString() ?: ""
         } else {
-            labelOf(node, 0)
+            val primary = labelOf(node, 0)
+            primary.ifBlank { resourceNameLabel(node) ?: "" }
         }
         if (label.isNotBlank()) {
             parts.add(label)
@@ -377,6 +428,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        timeRunnable?.let { timeHandler.removeCallbacks(it) }
         tts?.stop()
         tts?.shutdown()
         tts = null
