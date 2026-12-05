@@ -36,22 +36,45 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     private var telephonyManager: TelephonyManager? = null
     private var phoneStateListener: PhoneStateListener? = null
 
+    private var currentEnginePackage: String? = null
+    private val prefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
+        when (key) {
+            "engine" -> reloadTtsEngine()
+            "rate" -> tts?.setSpeechRate(sharedPrefs.getFloat("rate", 1.0f))
+            "pitch" -> tts?.setPitch(sharedPrefs.getFloat("pitch", 1.0f))
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         prefs = getSharedPreferences("abc_screentalk_settings", Context.MODE_PRIVATE)
 
         applyTouchExplorationSetting()
 
+        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        reloadTtsEngine()
+
+        startTimeAnnouncementLoop()
+        startCallerReadingIfEnabled()
+    }
+
+    // Binubuo (o binubuo ulit) ang TextToSpeech gamit ang kasalukuyang napiling engine.
+    // Tinatawag ito sa simula, at muli kapag binago ng user ang TTS Engine sa Settings,
+    // para hindi na kailangang i-restart ang service bago mag-apply ang bagong engine.
+    private fun reloadTtsEngine() {
         var engineName = prefs.getString("engine", null)
         if (engineName == null) {
             val available = EngineUtils.listEngines(packageManager)
             engineName = EngineUtils.pickDefault(available)?.packageName
         }
 
-        tts = if (engineName != null) TextToSpeech(this, this, engineName) else TextToSpeech(this, this)
+        if (engineName == currentEnginePackage && tts != null) return
+        currentEnginePackage = engineName
 
-        startTimeAnnouncementLoop()
-        startCallerReadingIfEnabled()
+        ttsReady = false
+        tts?.stop()
+        tts?.shutdown()
+        tts = if (engineName != null) TextToSpeech(this, this, engineName) else TextToSpeech(this, this)
     }
 
     private fun applyTouchExplorationSetting() {
@@ -597,6 +620,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         timeRunnable?.let { timeHandler.removeCallbacks(it) }
         @Suppress("DEPRECATION")
         phoneStateListener?.let { telephonyManager?.listen(it, PhoneStateListener.LISTEN_NONE) }

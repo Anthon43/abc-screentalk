@@ -663,12 +663,44 @@ class MainActivity : Activity() {
         manager?.notify(UPDATE_NOTIFICATION_ID, notification)
     }
 
+    private var testEnginePackage: String? = null
+
+    // Dati ay laging default na engine ang ginagamit ng "Test Voice" kahit anong
+    // piliin sa dropdown. Ngayon, ginagawa muna ulit ang TTS gamit ang eksaktong
+    // engine na napili bago magsalita, para tumugma ang narinig sa totoong settings.
     private fun testVoice() {
         val rate = (rateBar.progress + 25) / 100f
         val pitch = (pitchBar.progress + 25) / 100f
-        tts?.setSpeechRate(rate)
-        tts?.setPitch(pitch)
-        tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
+
+        val selectedIndex = engineSpinner.selectedItemPosition
+        val selectedPackage = if (selectedIndex in engines.indices) engines[selectedIndex].packageName else null
+
+        if (selectedPackage != testEnginePackage || tts == null) {
+            testEnginePackage = selectedPackage
+            tts?.stop()
+            tts?.shutdown()
+            tts = if (selectedPackage != null) {
+                TextToSpeech(this, { status ->
+                    if (status == TextToSpeech.SUCCESS) {
+                        tts?.setSpeechRate(rate)
+                        tts?.setPitch(pitch)
+                        tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
+                    }
+                }, selectedPackage)
+            } else {
+                TextToSpeech(this) { status ->
+                    if (status == TextToSpeech.SUCCESS) {
+                        tts?.setSpeechRate(rate)
+                        tts?.setPitch(pitch)
+                        tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
+                    }
+                }
+            }
+        } else {
+            tts?.setSpeechRate(rate)
+            tts?.setPitch(pitch)
+            tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
+        }
     }
 
     private fun saveSettings() {
