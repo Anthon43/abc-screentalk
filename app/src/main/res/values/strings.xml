@@ -3,10 +3,26 @@
     <string name="app_name">ABC ScreenTalk</string>
     <string name="service_description">Reads screen content aloud: buttons, text, and notifications.</string>
     <string name="main_info">ABC ScreenTalk. To use it, open Accessibility settings, find ABC ScreenTalk, and turn it on.</string>
+    <string name="service_on_info">ABC ScreenTalk is on.</string>
     <string name="open_settings">Open Accessibility Settings</string>
 
     <string name="screen_reader_settings_title">Screen Reader Settings</string>
 
+    <!-- General -->
+    <string name="general_settings_title">General Settings</string>
+    <string name="setup_wizard_button">Run Setup Wizard</string>
+    <string name="allow_elements_reading_toggle">Allow reading of elements</string>
+    <string name="auto_read_notifications_toggle">Automatically read notifications</string>
+    <string name="invert_gestures_toggle">Invert swipe gestures (left/right)</string>
+    <string name="use_custom_gestures_toggle">Use custom gestures</string>
+    <string name="gesture_scheme_label">Gesture Scheme</string>
+    <string name="scheme_a">Scheme A</string>
+    <string name="scheme_b">Scheme B</string>
+    <string name="scheme_c">Scheme C</string>
+    <string name="save_to_scheme_button">Save current gestures to this scheme</string>
+    <string name="scheme_saved">Scheme saved</string>
+
+    <!-- Voice -->
     <string name="voice_settings_title">Voice Settings</string>
     <string name="speech_rate_label">Speech Rate</string>
     <string name="pitch_label">Pitch</string>
@@ -18,17 +34,55 @@
     <string name="save_settings">Save</string>
     <string name="saved_message">Settings saved</string>
 
+    <!-- Download TTS -->
     <string name="download_tts_title">Download TTS Engine</string>
-    <string name="download_tts_desc">Enter the developer key to unlock downloading additional TTS engines from the Play Store.</string>
+    <string name="download_tts_desc">Enter the developer key to download additional TTS engines from the Play Store.</string>
+    <string name="download_tts_button">Download TTS Engine</string>
+    <string name="unlock_dialog_title">Enter Developer Key</string>
     <string name="unlock_key_hint">Developer key</string>
     <string name="unlock_button">Unlock</string>
-    <string name="download_tts_button">Download TTS Engine</string>
+    <string name="cancel_button">Cancel</string>
     <string name="unlock_wrong_key">Incorrect key</string>
-    <string name="unlock_success">Unlocked</string>
 
+    <!-- Download Sound Skins -->
+    <string name="download_sounds_title">Download Sound Skins</string>
+    <string name="download_sounds_desc">Enter the developer key to browse sound packs. (This opens a general search for now — a built-in catalog may come later.)</string>
+    <string name="download_sounds_button">Download Sound Skins</string>
+
+    <!-- Touch exploration -->
     <string name="touch_explore_title">Touch Exploration</string>
     <string name="touch_explore_desc">When on, drag your finger to hear items. Double-tap to activate. When off, a single tap activates directly.</string>
 
+    <!-- Reading settings -->
+    <string name="reading_settings_title">Reading Settings</string>
+    <string name="read_emoji_toggle">Read emoji</string>
+    <string name="word_exclusions_label">Word Exclusions (comma-separated)</string>
+    <string name="word_exclusions_hint">e.g. lol, hmm</string>
+    <string name="symbol_handling_label">Symbol Handling</string>
+    <string name="symbol_none">None (skip all symbols)</string>
+    <string name="symbol_some">Some (keep . , ! ?)</string>
+    <string name="symbol_all">All</string>
+    <string name="granularity_label">Reading Granularity (while typing)</string>
+    <string name="granularity_character">Character</string>
+    <string name="granularity_word">Word</string>
+    <string name="granularity_line">Line</string>
+    <string name="granularity_sentence">Sentence</string>
+    <string name="granularity_paragraph">Paragraph</string>
+    <string name="number_reading_label">Number Reading</string>
+    <string name="number_normal">Normal</string>
+    <string name="number_digits">As digits (1 2 3)</string>
+    <string name="number_pairs">As pairs (12 34)</string>
+
+    <!-- Feedback -->
+    <string name="feedback_settings_title">Feedback Settings</string>
+    <string name="feedback_sound_toggle">Play a sound for gestures and taps</string>
+    <string name="feedback_volume_label">Feedback Volume</string>
+    <string name="sound_scheme_label">Sound Scheme</string>
+    <string name="sound_scheme_classic">Classic</string>
+    <string name="sound_scheme_soft">Soft</string>
+    <string name="sound_scheme_chime">Chime</string>
+
+    <!-- Gesture settings -->
     <string name="gesture_settings_title">Gesture Settings</string>
     <string name="gesture_swipe_right">Swipe Right</string>
     <string name="gesture_swipe_left">Swipe Left</string>
@@ -43,6 +97,7 @@
     <string name="action_notifications">Open notifications</string>
     <string name="action_none">Do nothing</string>
 
+    <!-- Time announcement -->
     <string name="time_announce_title">Time Announcement</string>
     <string name="time_announce_toggle">Announce the time automatically</string>
     <string name="time_announce_interval_label">Interval</string>
@@ -53,6 +108,12 @@
     <string name="interval_45">Every 45 minutes</string>
     <string name="interval_60">Every 1 hour</string>
 
+    <!-- Caller reading -->
+    <string name="caller_reading_title">Caller Reading</string>
+    <string name="caller_reading_desc">Reads the caller\'s name and number aloud for incoming phone calls. Caller names and numbers shown inside other apps (like Messenger) are already read by the normal screen reading.</string>
+    <string name="caller_reading_toggle">Read incoming caller name and number</string>
+
+    <!-- Tutorial -->
     <string name="tutorial_skip">Skip</string>
     <string name="tutorial_next">Next</string>
     <string name="tutorial_done">Get Started</string>
@@ -76,7 +137,7 @@
     <string name="back_button">Back</string>
 
     <string name="whats_new_title">What\'s New</string>
-    <string name="whats_new_content">Version 0.4\n- Fixed detection of installed TTS engines (Eloquence, Samsung TTS, etc.)\n- Time announcement, with a customizable interval\n- Download TTS Engine, unlocked with a developer key\n- Better reading of unlabeled buttons\n- Update notifications in the notification shade\n\nVersion 0.3\n- Auto-update check on launch\n- What\'s New screen\n- About screen\n- Developer API Key field in Settings\n- Automatically picks a non-Google voice when available\n\nVersion 0.2 (release build)\n- First-run tutorial\n- Customizable gestures in Settings\n- Touch exploration on/off toggle\n\nVersion 0.2\n- Voice settings: speech rate, pitch, TTS engine\n- Word-by-word reading while typing\n- New gestures: stop speech, read from top, open notifications\n- Switched to a permanently signed release build\n\nVersion 0.1\n- Swipe right/left to move between items\n- Double-tap to activate\n- Touch exploration (drag to hear items)\n- Back and Home gestures\n\nVersion 0.0\n- First working version: reads focused items, screen titles, and notifications aloud</string>
+    <string name="whats_new_content">Version 0.8\n- Sound Scheme: choose between Classic, Soft, and Chime feedback sounds\n\nVersion 0.7\n- General Settings: setup wizard, element reading toggle, auto-read notifications toggle, invert gestures, custom gesture schemes (A/B/C)\n- Reading Settings: emoji reading, word exclusions, symbol handling, reading granularity, number reading style\n- Feedback volume control\n- Download Sound Skins (developer key)\n- Caller Reading for incoming phone calls\n\nVersion 0.6\n- Feedback Settings: optional sound for swipes, scrolling, and taps\n\nVersion 0.5\n- Fixed TTS engine detection (Eloquence, RHVoice, etc. now show up)\n- Settings screen now scrolls, so every option is reachable\n- Download TTS Engine now asks for the key in a simple dialog\n- Fixed repeated speech while swiping\n- The Accessibility Settings button is hidden once the service is already on\n\nVersion 0.4\n- Time announcement, with a customizable interval\n- Download TTS Engine, unlocked with a developer key\n- Better reading of unlabeled buttons\n- Update notifications in the notification shade\n\nVersion 0.3\n- Auto-update check on launch\n- What\'s New screen\n- About screen\n- Developer API Key field in Settings\n- Automatically picks a non-Google voice when available\n\nVersion 0.2 (release build)\n- First-run tutorial\n- Customizable gestures in Settings\n- Touch exploration on/off toggle\n\nVersion 0.2\n- Voice settings: speech rate, pitch, TTS engine\n- Word-by-word reading while typing\n- New gestures: stop speech, read from top, open notifications\n- Switched to a permanently signed release build\n\nVersion 0.1\n- Swipe right/left to move between items\n- Double-tap to activate\n- Touch exploration (drag to hear items)\n- Back and Home gestures\n\nVersion 0.0\n- First working version: reads focused items, screen titles, and notifications aloud</string>
 
     <string name="update_available_title">Update Available</string>
     <string name="update_available_message">A new version of ABC ScreenTalk is available. Open the download page?</string>

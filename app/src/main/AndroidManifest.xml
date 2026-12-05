@@ -4,11 +4,15 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Kailangan para makita ng app ang mga TTS engine na naka-install sa phone,
-         gaya ng Eloquence o Samsung TTS, dahil sa package visibility ng bagong Android -->
+    <!-- Para sa Caller Reading: kailangan para malaman kung may papasok na tawag
+         at para hanapin ang pangalan ng tumatawag sa Contacts -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
     <queries>
         <intent>
-            <action android:name="android.speech.tts.TTS_SERVICE" />
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />

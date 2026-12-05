@@ -14,11 +14,13 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
+import android.view.accessibility.AccessibilityManager
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
@@ -33,19 +35,48 @@ class MainActivity : Activity() {
         private const val DEVELOPER_UNLOCK_KEY = "ABCSCREENTALK2026"
         private const val UPDATE_CHANNEL_ID = "abc_screentalk_updates"
         private const val UPDATE_NOTIFICATION_ID = 1001
+        private const val PERMISSION_REQUEST_CALLER = 2
     }
 
     private lateinit var prefs: android.content.SharedPreferences
     private var tts: TextToSpeech? = null
     private var engines: List<EngineUtils.EngineEntry> = emptyList()
 
+    private lateinit var infoText: TextView
+    private lateinit var openSettingsButton: Button
+
+    // General
+    private lateinit var allowElementsCheck: CheckBox
+    private lateinit var autoReadNotifCheck: CheckBox
+    private lateinit var invertGesturesCheck: CheckBox
+    private lateinit var useCustomGesturesCheck: CheckBox
+    private lateinit var gestureSchemeSpinner: Spinner
+    private val schemeIds = listOf("A", "B", "C")
+
+    // Voice
     private lateinit var rateBar: SeekBar
     private lateinit var pitchBar: SeekBar
     private lateinit var engineSpinner: Spinner
     private lateinit var engineNote: TextView
-    private lateinit var touchExploreCheck: CheckBox
-    private lateinit var developerKeyField: EditText
 
+    // Touch / feedback
+    private lateinit var touchExploreCheck: CheckBox
+    private lateinit var feedbackSoundCheck: CheckBox
+    private lateinit var feedbackVolumeBar: SeekBar
+    private lateinit var soundSchemeSpinner: Spinner
+    private val soundSchemeIds = listOf("classic", "soft", "chime")
+
+    // Reading settings
+    private lateinit var readEmojiCheck: CheckBox
+    private lateinit var wordExclusionsField: EditText
+    private lateinit var symbolHandlingSpinner: Spinner
+    private val symbolModeIds = listOf("none", "some", "all")
+    private lateinit var granularitySpinner: Spinner
+    private val granularityIds = listOf("character", "word", "line", "sentence", "paragraph")
+    private lateinit var numberReadingSpinner: Spinner
+    private val numberModeIds = listOf("normal", "digits", "pairs")
+
+    // Time announcement
     private lateinit var timeAnnounceCheck: CheckBox
     private lateinit var intervalSpinner: Spinner
     private val intervalMinutesValues = listOf(5, 10, 15, 30, 45, 60)
@@ -54,9 +85,10 @@ class MainActivity : Activity() {
         R.string.interval_30, R.string.interval_45, R.string.interval_60
     )
 
-    private lateinit var unlockField: EditText
-    private lateinit var downloadTtsButton: Button
-    private var ttsUnlocked = false
+    // Caller reading
+    private lateinit var callerReadingCheck: CheckBox
+
+    private lateinit var developerKeyField: EditText
 
     private val gestureKeys = listOf(
         "gesture_swipe_right" to "next_item",
@@ -96,21 +128,16 @@ class MainActivity : Activity() {
         createNotificationChannel()
         requestNotificationPermissionIfNeeded()
 
-        val layout = LinearLayout(this).apply {
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 48, 48, 48)
         }
 
-        val info = TextView(this).apply {
-            text = getString(R.string.main_info)
-            textSize = 18f
-        }
+        infoText = TextView(this).apply { textSize = 18f }
 
-        val openSettingsButton = Button(this).apply {
+        openSettingsButton = Button(this).apply {
             text = getString(R.string.open_settings)
-            setOnClickListener {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
+            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         }
 
         val aboutButton = Button(this).apply {
@@ -123,19 +150,54 @@ class MainActivity : Activity() {
             setOnClickListener { startActivity(Intent(this@MainActivity, WhatsNewActivity::class.java)) }
         }
 
-        // Pangunahing pamagat ng buong settings ng screen reader
         val screenReaderTitle = TextView(this).apply {
             text = getString(R.string.screen_reader_settings_title)
             textSize = 24f
             setPadding(0, 64, 0, 8)
         }
 
-        // --- Voice settings ---
-        val voiceTitle = TextView(this).apply {
-            text = getString(R.string.voice_settings_title)
-            textSize = 20f
-            setPadding(0, 32, 0, 16)
+        // ============== GENERAL SETTINGS ==============
+        val generalTitle = sectionTitle(getString(R.string.general_settings_title))
+
+        val setupWizardButton = Button(this).apply {
+            text = getString(R.string.setup_wizard_button)
+            setOnClickListener { startActivity(Intent(this@MainActivity, TutorialActivity::class.java)) }
         }
+
+        allowElementsCheck = CheckBox(this).apply {
+            text = getString(R.string.allow_elements_reading_toggle)
+            isChecked = prefs.getBoolean("elements_reading_enabled", true)
+        }
+        autoReadNotifCheck = CheckBox(this).apply {
+            text = getString(R.string.auto_read_notifications_toggle)
+            isChecked = prefs.getBoolean("auto_read_notifications", true)
+        }
+        invertGesturesCheck = CheckBox(this).apply {
+            text = getString(R.string.invert_gestures_toggle)
+            isChecked = prefs.getBoolean("invert_gestures", false)
+        }
+        useCustomGesturesCheck = CheckBox(this).apply {
+            text = getString(R.string.use_custom_gestures_toggle)
+            isChecked = prefs.getBoolean("use_custom_gestures", true)
+        }
+
+        val schemeLabel = TextView(this).apply { text = getString(R.string.gesture_scheme_label) }
+        gestureSchemeSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                listOf(getString(R.string.scheme_a), getString(R.string.scheme_b), getString(R.string.scheme_c))
+            )
+            val saved = prefs.getString("active_gesture_scheme", "A") ?: "A"
+            val idx = schemeIds.indexOf(saved)
+            if (idx >= 0) setSelection(idx)
+        }
+        val saveSchemeButton = Button(this).apply {
+            text = getString(R.string.save_to_scheme_button)
+            setOnClickListener { saveCurrentGesturesToScheme() }
+        }
+
+        // ============== VOICE SETTINGS ==============
+        val voiceTitle = sectionTitle(getString(R.string.voice_settings_title))
         val rateLabel = TextView(this).apply { text = getString(R.string.speech_rate_label) }
         rateBar = SeekBar(this).apply {
             max = 275
@@ -148,44 +210,36 @@ class MainActivity : Activity() {
         }
         val engineLabel = TextView(this).apply { text = getString(R.string.engine_label) }
         engineSpinner = Spinner(this)
-        engineNote = TextView(this).apply {
-            textSize = 14f
-            setPadding(0, 4, 0, 8)
-        }
+        engineNote = TextView(this).apply { textSize = 14f; setPadding(0, 4, 0, 8) }
         val testButton = Button(this).apply {
             text = getString(R.string.test_voice)
             setOnClickListener { testVoice() }
         }
 
-        // --- Download TTS Engine (naka-lock ng developer key) ---
-        val downloadTitle = TextView(this).apply {
-            text = getString(R.string.download_tts_title)
-            textSize = 20f
-            setPadding(0, 32, 0, 8)
-        }
+        // ============== DOWNLOAD TTS ==============
+        val downloadTitle = sectionTitle(getString(R.string.download_tts_title))
         val downloadDesc = TextView(this).apply {
             text = getString(R.string.download_tts_desc)
             setPadding(0, 0, 0, 8)
         }
-        unlockField = EditText(this).apply {
-            hint = getString(R.string.unlock_key_hint)
-        }
-        val unlockButton = Button(this).apply {
-            text = getString(R.string.unlock_button)
-            setOnClickListener { tryUnlock() }
-        }
-        downloadTtsButton = Button(this).apply {
+        val downloadTtsButton = Button(this).apply {
             text = getString(R.string.download_tts_button)
-            isEnabled = false
-            setOnClickListener { openPlayStoreForTts() }
+            setOnClickListener { showUnlockDialog { openPlayStoreSearch("text to speech") } }
         }
 
-        // --- Touch exploration ---
-        val touchTitle = TextView(this).apply {
-            text = getString(R.string.touch_explore_title)
-            textSize = 20f
-            setPadding(0, 32, 0, 8)
+        // ============== DOWNLOAD SOUND SKINS ==============
+        val downloadSoundsTitle = sectionTitle(getString(R.string.download_sounds_title))
+        val downloadSoundsDesc = TextView(this).apply {
+            text = getString(R.string.download_sounds_desc)
+            setPadding(0, 0, 0, 8)
         }
+        val downloadSoundsButton = Button(this).apply {
+            text = getString(R.string.download_sounds_button)
+            setOnClickListener { showUnlockDialog { openPlayStoreSearch("sound effects") } }
+        }
+
+        // ============== TOUCH EXPLORATION ==============
+        val touchTitle = sectionTitle(getString(R.string.touch_explore_title))
         val touchDesc = TextView(this).apply {
             text = getString(R.string.touch_explore_desc)
             setPadding(0, 0, 0, 8)
@@ -195,12 +249,76 @@ class MainActivity : Activity() {
             isChecked = prefs.getBoolean("touch_exploration", true)
         }
 
-        // --- Time announcement ---
-        val timeTitle = TextView(this).apply {
-            text = getString(R.string.time_announce_title)
-            textSize = 20f
-            setPadding(0, 32, 0, 8)
+        // ============== READING SETTINGS ==============
+        val readingTitle = sectionTitle(getString(R.string.reading_settings_title))
+        readEmojiCheck = CheckBox(this).apply {
+            text = getString(R.string.read_emoji_toggle)
+            isChecked = prefs.getBoolean("read_emoji", true)
         }
+        val exclusionsLabel = TextView(this).apply { text = getString(R.string.word_exclusions_label) }
+        wordExclusionsField = EditText(this).apply {
+            hint = getString(R.string.word_exclusions_hint)
+            setText(prefs.getString("word_exclusions", ""))
+        }
+        val symbolLabel = TextView(this).apply { text = getString(R.string.symbol_handling_label) }
+        symbolHandlingSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                listOf(getString(R.string.symbol_none), getString(R.string.symbol_some), getString(R.string.symbol_all))
+            )
+            val saved = prefs.getString("symbol_handling", "some") ?: "some"
+            val idx = symbolModeIds.indexOf(saved)
+            if (idx >= 0) setSelection(idx)
+        }
+        val granularityLabel = TextView(this).apply { text = getString(R.string.granularity_label) }
+        granularitySpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                listOf(
+                    getString(R.string.granularity_character), getString(R.string.granularity_word),
+                    getString(R.string.granularity_line), getString(R.string.granularity_sentence),
+                    getString(R.string.granularity_paragraph)
+                )
+            )
+            val saved = prefs.getString("reading_granularity", "word") ?: "word"
+            val idx = granularityIds.indexOf(saved)
+            if (idx >= 0) setSelection(idx)
+        }
+        val numberLabel = TextView(this).apply { text = getString(R.string.number_reading_label) }
+        numberReadingSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                listOf(getString(R.string.number_normal), getString(R.string.number_digits), getString(R.string.number_pairs))
+            )
+            val saved = prefs.getString("number_reading_mode", "normal") ?: "normal"
+            val idx = numberModeIds.indexOf(saved)
+            if (idx >= 0) setSelection(idx)
+        }
+
+        // ============== FEEDBACK SETTINGS ==============
+        val feedbackTitle = sectionTitle(getString(R.string.feedback_settings_title))
+        feedbackSoundCheck = CheckBox(this).apply {
+            text = getString(R.string.feedback_sound_toggle)
+            isChecked = prefs.getBoolean("feedback_sound", false)
+        }
+        val feedbackVolumeLabel = TextView(this).apply { text = getString(R.string.feedback_volume_label) }
+        feedbackVolumeBar = SeekBar(this).apply {
+            max = 100
+            progress = prefs.getInt("feedback_volume", 60)
+        }
+        val soundSchemeLabel = TextView(this).apply { text = getString(R.string.sound_scheme_label) }
+        soundSchemeSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                listOf(getString(R.string.sound_scheme_classic), getString(R.string.sound_scheme_soft), getString(R.string.sound_scheme_chime))
+            )
+            val saved = prefs.getString("sound_scheme", "classic") ?: "classic"
+            val idx = soundSchemeIds.indexOf(saved)
+            if (idx >= 0) setSelection(idx)
+        }
+
+        // ============== TIME ANNOUNCEMENT ==============
+        val timeTitle = sectionTitle(getString(R.string.time_announce_title))
         timeAnnounceCheck = CheckBox(this).apply {
             text = getString(R.string.time_announce_toggle)
             isChecked = prefs.getBoolean("time_announce_enabled", false)
@@ -208,8 +326,7 @@ class MainActivity : Activity() {
         val intervalLabel = TextView(this).apply { text = getString(R.string.time_announce_interval_label) }
         intervalSpinner = Spinner(this).apply {
             adapter = ArrayAdapter(
-                this@MainActivity,
-                android.R.layout.simple_spinner_dropdown_item,
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
                 intervalLabelsRes.map { getString(it) }
             )
             val savedInterval = prefs.getInt("time_announce_interval", 30)
@@ -217,56 +334,96 @@ class MainActivity : Activity() {
             if (idx >= 0) setSelection(idx)
         }
 
-        // --- Gesture settings ---
-        val gestureTitle = TextView(this).apply {
-            text = getString(R.string.gesture_settings_title)
-            textSize = 20f
-            setPadding(0, 32, 0, 16)
+        // ============== CALLER READING ==============
+        val callerTitle = sectionTitle(getString(R.string.caller_reading_title))
+        val callerDesc = TextView(this).apply {
+            text = getString(R.string.caller_reading_desc)
+            setPadding(0, 0, 0, 8)
+        }
+        callerReadingCheck = CheckBox(this).apply {
+            text = getString(R.string.caller_reading_toggle)
+            isChecked = prefs.getBoolean("caller_reading_enabled", false)
+            setOnCheckedChangeListener { _, checked ->
+                if (checked) requestCallerReadingPermissions()
+            }
         }
 
-        // --- Developer API key (para sa online features sa hinaharap) ---
-        val devKeyLabel = TextView(this).apply {
-            text = getString(R.string.developer_key_label)
-            textSize = 20f
-            setPadding(0, 32, 0, 8)
-        }
+        // ============== GESTURE SETTINGS ==============
+        val gestureTitle = sectionTitle(getString(R.string.gesture_settings_title))
+
+        // ============== DEVELOPER KEY (for future online features) ==============
+        val devKeyLabel = sectionTitle(getString(R.string.developer_key_label))
         developerKeyField = EditText(this).apply {
             hint = getString(R.string.developer_key_hint)
             setText(prefs.getString("developer_api_key", ""))
         }
 
-        layout.addView(info)
-        layout.addView(openSettingsButton)
-        layout.addView(aboutButton)
-        layout.addView(whatsNewButton)
-        layout.addView(screenReaderTitle)
+        content.addView(infoText)
+        content.addView(openSettingsButton)
+        content.addView(aboutButton)
+        content.addView(whatsNewButton)
+        content.addView(screenReaderTitle)
 
-        layout.addView(voiceTitle)
-        layout.addView(rateLabel)
-        layout.addView(rateBar)
-        layout.addView(pitchLabel)
-        layout.addView(pitchBar)
-        layout.addView(engineLabel)
-        layout.addView(engineSpinner)
-        layout.addView(engineNote)
-        layout.addView(testButton)
+        content.addView(generalTitle)
+        content.addView(setupWizardButton)
+        content.addView(allowElementsCheck)
+        content.addView(autoReadNotifCheck)
+        content.addView(invertGesturesCheck)
+        content.addView(useCustomGesturesCheck)
+        content.addView(schemeLabel)
+        content.addView(gestureSchemeSpinner)
+        content.addView(saveSchemeButton)
 
-        layout.addView(downloadTitle)
-        layout.addView(downloadDesc)
-        layout.addView(unlockField)
-        layout.addView(unlockButton)
-        layout.addView(downloadTtsButton)
+        content.addView(voiceTitle)
+        content.addView(rateLabel)
+        content.addView(rateBar)
+        content.addView(pitchLabel)
+        content.addView(pitchBar)
+        content.addView(engineLabel)
+        content.addView(engineSpinner)
+        content.addView(engineNote)
+        content.addView(testButton)
 
-        layout.addView(touchTitle)
-        layout.addView(touchDesc)
-        layout.addView(touchExploreCheck)
+        content.addView(downloadTitle)
+        content.addView(downloadDesc)
+        content.addView(downloadTtsButton)
 
-        layout.addView(timeTitle)
-        layout.addView(timeAnnounceCheck)
-        layout.addView(intervalLabel)
-        layout.addView(intervalSpinner)
+        content.addView(downloadSoundsTitle)
+        content.addView(downloadSoundsDesc)
+        content.addView(downloadSoundsButton)
 
-        layout.addView(gestureTitle)
+        content.addView(touchTitle)
+        content.addView(touchDesc)
+        content.addView(touchExploreCheck)
+
+        content.addView(readingTitle)
+        content.addView(readEmojiCheck)
+        content.addView(exclusionsLabel)
+        content.addView(wordExclusionsField)
+        content.addView(symbolLabel)
+        content.addView(symbolHandlingSpinner)
+        content.addView(granularityLabel)
+        content.addView(granularitySpinner)
+        content.addView(numberLabel)
+        content.addView(numberReadingSpinner)
+
+        content.addView(feedbackTitle)
+        content.addView(feedbackSoundCheck)
+        content.addView(feedbackVolumeLabel)
+        content.addView(feedbackVolumeBar)
+        content.addView(soundSchemeLabel)
+        content.addView(soundSchemeSpinner)
+
+        content.addView(timeTitle)
+        content.addView(timeAnnounceCheck)
+        content.addView(intervalLabel)
+        content.addView(intervalSpinner)
+
+        content.addView(callerTitle)
+        content.addView(callerDesc)
+        content.addView(callerReadingCheck)
+
+        content.addView(gestureTitle)
 
         val actionLabels = actionLabelsRes.map { getString(it) }
         for (i in gestureKeys.indices) {
@@ -279,21 +436,22 @@ class MainActivity : Activity() {
             val savedIndex = actionIds.indexOf(savedAction)
             if (savedIndex >= 0) spinner.setSelection(savedIndex)
 
-            layout.addView(label)
-            layout.addView(spinner)
+            content.addView(label)
+            content.addView(spinner)
             gestureSpinners.add(spinner)
         }
 
-        layout.addView(devKeyLabel)
-        layout.addView(developerKeyField)
+        content.addView(devKeyLabel)
+        content.addView(developerKeyField)
 
         val saveButton = Button(this).apply {
             text = getString(R.string.save_settings)
             setOnClickListener { saveSettings() }
         }
-        layout.addView(saveButton)
+        content.addView(saveButton)
 
-        setContentView(layout)
+        val scrollView = ScrollView(this).apply { addView(content) }
+        setContentView(scrollView)
 
         loadEngines()
         tts = TextToSpeech(this) { }
@@ -301,22 +459,110 @@ class MainActivity : Activity() {
         checkForUpdate()
     }
 
-    private fun tryUnlock() {
-        if (unlockField.text.toString().trim() == DEVELOPER_UNLOCK_KEY) {
-            ttsUnlocked = true
-            downloadTtsButton.isEnabled = true
-            Toast.makeText(this, getString(R.string.unlock_success), Toast.LENGTH_SHORT).show()
-        } else {
-            Toast.makeText(this, getString(R.string.unlock_wrong_key), Toast.LENGTH_SHORT).show()
+    private fun sectionTitle(text: String): TextView {
+        return TextView(this).apply {
+            this.text = text
+            textSize = 20f
+            setPadding(0, 32, 0, 8)
         }
     }
 
-    private fun openPlayStoreForTts() {
-        if (!ttsUnlocked) return
+    override fun onResume() {
+        super.onResume()
+        updateServiceStatusDisplay()
+    }
+
+    private fun updateServiceStatusDisplay() {
+        val isOn = isAccessibilityServiceEnabled()
+        if (isOn) {
+            infoText.text = getString(R.string.service_on_info)
+            openSettingsButton.visibility = android.view.View.GONE
+        } else {
+            infoText.text = getString(R.string.main_info)
+            openSettingsButton.visibility = android.view.View.VISIBLE
+        }
+    }
+
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val am = getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager ?: return false
+        val enabledServices = am.getEnabledAccessibilityServiceList(
+            android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+        )
+        return enabledServices.any {
+            it.resolveInfo?.serviceInfo?.packageName == packageName &&
+                it.resolveInfo?.serviceInfo?.name == ScreenTalkService::class.java.name
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Gesture schemes
+    // ---------------------------------------------------------------
+
+    private fun saveCurrentGesturesToScheme() {
+        val schemeIdx = gestureSchemeSpinner.selectedItemPosition
+        if (schemeIdx !in schemeIds.indices) return
+        val scheme = schemeIds[schemeIdx]
+
+        val editor = prefs.edit()
+        for (i in gestureKeys.indices) {
+            val (key, _) = gestureKeys[i]
+            val selected = gestureSpinners[i].selectedItemPosition
+            if (selected in actionIds.indices) {
+                editor.putString("scheme_${scheme}_$key", actionIds[selected])
+            }
+        }
+        editor.putString("active_gesture_scheme", scheme)
+        editor.apply()
+        Toast.makeText(this, getString(R.string.scheme_saved), Toast.LENGTH_SHORT).show()
+    }
+
+    // ---------------------------------------------------------------
+    // Caller reading permissions
+    // ---------------------------------------------------------------
+
+    private fun requestCallerReadingPermissions() {
+        val needed = mutableListOf<String>()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.READ_PHONE_STATE)
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.READ_CALL_LOG)
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.READ_CONTACTS)
+        }
+        if (needed.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, needed.toTypedArray(), PERMISSION_REQUEST_CALLER)
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Unlock dialog (ginagamit ng Download TTS at Download Sound Skins)
+    // ---------------------------------------------------------------
+
+    private fun showUnlockDialog(onUnlocked: () -> Unit) {
+        val input = EditText(this).apply { hint = getString(R.string.unlock_key_hint) }
+
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.unlock_dialog_title))
+            .setView(input)
+            .setPositiveButton(getString(R.string.unlock_button)) { _, _ ->
+                if (input.text.toString().trim() == DEVELOPER_UNLOCK_KEY) {
+                    onUnlocked()
+                } else {
+                    Toast.makeText(this, getString(R.string.unlock_wrong_key), Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(getString(R.string.cancel_button), null)
+            .show()
+    }
+
+    private fun openPlayStoreSearch(query: String) {
+        val encoded = Uri.encode(query)
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=text to speech&c=apps")))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=$query&c=apps")))
         } catch (e: Exception) {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/search?q=text%20to%20speech&c=apps")))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/search?q=$encoded&c=apps")))
         }
     }
 
@@ -344,10 +590,6 @@ class MainActivity : Activity() {
             }
         }
     }
-
-    // ---------------------------------------------------------------
-    // Pag-check ng update, at pagpapadala ng notification
-    // ---------------------------------------------------------------
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -433,16 +675,42 @@ class MainActivity : Activity() {
         val rate = (rateBar.progress + 25) / 100f
         val pitch = (pitchBar.progress + 25) / 100f
         val editor = prefs.edit()
+
         editor.putFloat("rate", rate)
         editor.putFloat("pitch", pitch)
-        editor.putBoolean("touch_exploration", touchExploreCheck.isChecked)
         editor.putString("developer_api_key", developerKeyField.text.toString())
+
+        editor.putBoolean("elements_reading_enabled", allowElementsCheck.isChecked)
+        editor.putBoolean("auto_read_notifications", autoReadNotifCheck.isChecked)
+        editor.putBoolean("invert_gestures", invertGesturesCheck.isChecked)
+        editor.putBoolean("use_custom_gestures", useCustomGesturesCheck.isChecked)
+        val schemeIdx = gestureSchemeSpinner.selectedItemPosition
+        if (schemeIdx in schemeIds.indices) {
+            editor.putString("active_gesture_scheme", schemeIds[schemeIdx])
+        }
+
+        editor.putBoolean("touch_exploration", touchExploreCheck.isChecked)
+        editor.putBoolean("feedback_sound", feedbackSoundCheck.isChecked)
+        editor.putInt("feedback_volume", feedbackVolumeBar.progress)
+        val soundSchemeIdx = soundSchemeSpinner.selectedItemPosition
+        if (soundSchemeIdx in soundSchemeIds.indices) editor.putString("sound_scheme", soundSchemeIds[soundSchemeIdx])
+
+        editor.putBoolean("read_emoji", readEmojiCheck.isChecked)
+        editor.putString("word_exclusions", wordExclusionsField.text.toString())
+        val symbolIdx = symbolHandlingSpinner.selectedItemPosition
+        if (symbolIdx in symbolModeIds.indices) editor.putString("symbol_handling", symbolModeIds[symbolIdx])
+        val granIdx = granularitySpinner.selectedItemPosition
+        if (granIdx in granularityIds.indices) editor.putString("reading_granularity", granularityIds[granIdx])
+        val numIdx = numberReadingSpinner.selectedItemPosition
+        if (numIdx in numberModeIds.indices) editor.putString("number_reading_mode", numberModeIds[numIdx])
 
         editor.putBoolean("time_announce_enabled", timeAnnounceCheck.isChecked)
         val intervalIdx = intervalSpinner.selectedItemPosition
         if (intervalIdx in intervalMinutesValues.indices) {
             editor.putInt("time_announce_interval", intervalMinutesValues[intervalIdx])
         }
+
+        editor.putBoolean("caller_reading_enabled", callerReadingCheck.isChecked)
 
         val selectedIndex = engineSpinner.selectedItemPosition
         if (selectedIndex >= 0 && selectedIndex < engines.size) {

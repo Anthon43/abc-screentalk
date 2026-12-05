@@ -11,8 +11,8 @@ android {
         applicationId = "com.abc.screentalk"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.4"
+        versionCode = 9
+        versionName = "0.8"
     }
 
     signingConfigs {
@@ -44,7 +44,5 @@ android {
 }
 
 dependencies {
-    // Kailangan para sa NotificationCompat at ActivityCompat/ContextCompat
-    // na ginagamit ng update notification feature
     implementation("androidx.core:core-ktx:1.13.1")
 }

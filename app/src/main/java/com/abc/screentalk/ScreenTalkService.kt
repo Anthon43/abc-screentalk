@@ -4,9 +4,15 @@ import android.accessibilityservice.AccessibilityGestureEvent
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
+import android.content.pm.PackageManager
+import android.database.Cursor
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.ContactsContract
 import android.speech.tts.TextToSpeech
+import android.telephony.PhoneStateListener
+import android.telephony.TelephonyManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.text.SimpleDateFormat
@@ -21,9 +27,14 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     private var lastTime = 0L
     private val wordBuffer = StringBuilder()
 
+    private var ignoreNextFocusEvent = false
+
     private lateinit var prefs: android.content.SharedPreferences
     private val timeHandler = Handler(Looper.getMainLooper())
     private var timeRunnable: Runnable? = null
+
+    private var telephonyManager: TelephonyManager? = null
+    private var phoneStateListener: PhoneStateListener? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -40,6 +51,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         tts = if (engineName != null) TextToSpeech(this, this, engineName) else TextToSpeech(this, this)
 
         startTimeAnnouncementLoop()
+        startCallerReadingIfEnabled()
     }
 
     private fun applyTouchExplorationSetting() {
@@ -54,7 +66,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     }
 
     // ---------------------------------------------------------------
-    // Pagsasabi ng oras sa regular na interval
+    // Pagsasabi ng oras
     // ---------------------------------------------------------------
 
     private fun startTimeAnnouncementLoop() {
@@ -72,12 +84,77 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
                     speak(formatted, false)
                 }
 
-                // Muling mag-iskedyul gamit ang kasalukuyang setting, kahit nagbago ito
                 timeHandler.postDelayed(this, if (enabled) intervalMs else 60_000L)
             }
         }
         timeRunnable = runnable
         timeHandler.postDelayed(runnable, 60_000L)
+    }
+
+    // ---------------------------------------------------------------
+    // Caller Reading: binabasa ang pangalan/numero ng tumatawag
+    // ---------------------------------------------------------------
+
+    private fun startCallerReadingIfEnabled() {
+        val enabled = prefs.getBoolean("caller_reading_enabled", false)
+        if (!enabled) return
+
+        val hasPhonePermission = checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!hasPhonePermission) return
+
+        telephonyManager = getSystemService(TelephonyManager::class.java)
+
+        phoneStateListener = object : PhoneStateListener() {
+            @Suppress("DEPRECATION")
+            override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+                if (state == TelephonyManager.CALL_STATE_RINGING) {
+                    announceIncomingCall(phoneNumber)
+                }
+            }
+        }
+
+        @Suppress("DEPRECATION")
+        telephonyManager?.listen(phoneStateListener, PhoneStateListener.LISTEN_CALL_STATE)
+    }
+
+    private fun announceIncomingCall(number: String?) {
+        if (number.isNullOrBlank()) {
+            speak("Incoming call", true)
+            return
+        }
+
+        val name = lookupContactName(number)
+        val text = if (name != null) "Incoming call from $name" else "Incoming call from $number"
+        speak(text, true)
+    }
+
+    private fun lookupContactName(phoneNumber: String): String? {
+        val hasContacts = checkSelfPermission(android.Manifest.permission.READ_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!hasContacts) return null
+
+        var cursor: Cursor? = null
+        try {
+            val uri = Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode(phoneNumber)
+            )
+            cursor = contentResolver.query(
+                uri,
+                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME),
+                null, null, null
+            )
+            if (cursor != null && cursor.moveToFirst()) {
+                val idx = cursor.getColumnIndex(ContactsContract.PhoneLookup.DISPLAY_NAME)
+                if (idx >= 0) return cursor.getString(idx)
+            }
+        } catch (e: Exception) {
+            // Walang permission o hindi available; babalik lang sa numero
+        } finally {
+            cursor?.close()
+        }
+        return null
     }
 
     override fun onInit(status: Int) {
@@ -93,27 +170,44 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || !ttsReady) return
 
+        val elementsReadingOn = prefs.getBoolean("elements_reading_enabled", true)
+        val autoReadNotifications = prefs.getBoolean("auto_read_notifications", true)
+
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> {
+                if (ignoreNextFocusEvent) {
+                    ignoreNextFocusEvent = false
+                    return
+                }
+                if (!elementsReadingOn) return
                 val node = event.source
                 if (node != null) speak(describeNode(node), true)
             }
 
             AccessibilityEvent.TYPE_VIEW_HOVER_ENTER -> {
+                if (!elementsReadingOn) return
                 val node = event.source
                 if (node != null) focusUnder(node)
             }
 
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                if (!elementsReadingOn) return
                 speak(describeEvent(event), true)
             }
 
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
+                if (!autoReadNotifications) return
                 speak(describeEvent(event), false)
             }
 
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
                 handleTyping(event)
+            }
+
+            AccessibilityEvent.TYPE_VIEW_CLICKED -> {
+                if (prefs.getBoolean("feedback_sound", false)) {
+                    FeedbackSound.play(FeedbackSound.Kind.CLICK, feedbackVolume(), soundScheme())
+                }
             }
         }
     }
@@ -127,7 +221,21 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         return handleGesture(gestureId)
     }
 
-    private fun handleGesture(gestureId: Int): Boolean {
+    // Kung naka-on ang "invert swipe gestures," ipinagpapalit ang kahulugan
+    // ng swipe pakanan at pakaliwa
+    private fun effectiveGestureId(gestureId: Int): Int {
+        val invert = prefs.getBoolean("invert_gestures", false)
+        if (!invert) return gestureId
+        return when (gestureId) {
+            AccessibilityService.GESTURE_SWIPE_RIGHT -> AccessibilityService.GESTURE_SWIPE_LEFT
+            AccessibilityService.GESTURE_SWIPE_LEFT -> AccessibilityService.GESTURE_SWIPE_RIGHT
+            else -> gestureId
+        }
+    }
+
+    private fun handleGesture(rawGestureId: Int): Boolean {
+        val gestureId = effectiveGestureId(rawGestureId)
+
         when (gestureId) {
             AccessibilityService.GESTURE_SWIPE_UP_AND_LEFT -> {
                 performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
@@ -156,17 +264,46 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             else -> "notifications"
         }
 
-        val action = prefs.getString(prefKey, defaultAction)
-        return performAction(action ?: defaultAction)
+        // Kung naka-off ang "use custom gestures," gamitin palagi ang default
+        val useCustom = prefs.getBoolean("use_custom_gestures", true)
+        val action = if (useCustom) {
+            val scheme = prefs.getString("active_gesture_scheme", null)
+            val schemeKey = if (scheme != null) "scheme_${scheme}_$prefKey" else prefKey
+            prefs.getString(schemeKey, defaultAction) ?: defaultAction
+        } else {
+            defaultAction
+        }
+
+        return performAction(action)
     }
 
+    private fun feedbackVolume(): Int = prefs.getInt("feedback_volume", 60)
+    private fun soundScheme(): String = prefs.getString("sound_scheme", "classic") ?: "classic"
+
     private fun performAction(action: String): Boolean {
+        val soundOn = prefs.getBoolean("feedback_sound", false)
+        val vol = feedbackVolume()
         when (action) {
-            "next_item" -> move(true)
-            "previous_item" -> move(false)
-            "stop_speech" -> tts?.stop()
-            "read_from_top" -> readFromTop()
-            "notifications" -> performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+            "next_item" -> {
+                if (soundOn) FeedbackSound.play(FeedbackSound.Kind.NEXT, vol, soundScheme())
+                move(true)
+            }
+            "previous_item" -> {
+                if (soundOn) FeedbackSound.play(FeedbackSound.Kind.PREVIOUS, vol, soundScheme())
+                move(false)
+            }
+            "stop_speech" -> {
+                if (soundOn) FeedbackSound.play(FeedbackSound.Kind.STOP, vol, soundScheme())
+                tts?.stop()
+            }
+            "read_from_top" -> {
+                if (soundOn) FeedbackSound.play(FeedbackSound.Kind.READ_FROM_TOP, vol, soundScheme())
+                readFromTop()
+            }
+            "notifications" -> {
+                if (soundOn) FeedbackSound.play(FeedbackSound.Kind.NOTIFICATIONS, vol, soundScheme())
+                performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+            }
             "none" -> { /* walang gagawin */ }
         }
         return true
@@ -186,6 +323,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         }
         val full = items.joinToString(". ") { describeNode(it) }
         speak(full, true)
+        ignoreNextFocusEvent = true
         items[0].performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
     }
 
@@ -232,7 +370,10 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             return true
         }
 
-        items[next].performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+        val targetNode = items[next]
+        speak(describeNode(targetNode), true)
+        ignoreNextFocusEvent = true
+        targetNode.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
         return true
     }
 
@@ -292,15 +433,12 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         }
     }
 
-    // May label na ba, kasama na ang posibleng magamit na resource id
     private fun hasLabel(node: AccessibilityNodeInfo): Boolean {
         return !node.text.isNullOrBlank() ||
             !node.contentDescription.isNullOrBlank() ||
             resourceNameLabel(node) != null
     }
 
-    // Kinukuha ang "pangalan" ng button mula sa internal na resource id nito
-    // Halimbawa: "com.example.app:id/btn_submit" -> "submit"
     private fun resourceNameLabel(node: AccessibilityNodeInfo): String? {
         val id = node.viewIdResourceName ?: return null
         val entry = id.substringAfterLast("/", "")
@@ -384,6 +522,10 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         return parts.joinToString(", ")
     }
 
+    // ---------------------------------------------------------------
+    // Pag-type: binabasa ayon sa napiling granularity (titik/salita/linya/pangungusap)
+    // ---------------------------------------------------------------
+
     private fun handleTyping(event: AccessibilityEvent) {
         if (event.isPassword) {
             speak("star", true)
@@ -396,26 +538,53 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         if (event.addedCount !in 1..20 || start < 0 || end > full.length) return
 
         val added = full.substring(start, end)
+        val granularity = prefs.getString("reading_granularity", "word") ?: "word"
 
-        if (added == " " || added == "\n") {
-            if (wordBuffer.isNotEmpty()) {
-                speak(wordBuffer.toString(), true)
-                wordBuffer.clear()
+        when (granularity) {
+            "character" -> {
+                speak(added, true)
             }
-        } else if (event.addedCount == 1) {
-            wordBuffer.append(added)
-            speak(added, true)
-        } else {
-            wordBuffer.clear()
-            speak(added, true)
+            "word" -> {
+                if (added == " " || added == "\n") {
+                    if (wordBuffer.isNotEmpty()) {
+                        speak(wordBuffer.toString(), true)
+                        wordBuffer.clear()
+                    }
+                } else if (event.addedCount == 1) {
+                    wordBuffer.append(added)
+                    speak(added, true)
+                } else {
+                    wordBuffer.clear()
+                    speak(added, true)
+                }
+            }
+            "line", "paragraph" -> {
+                if (added == "\n") {
+                    if (wordBuffer.isNotEmpty()) {
+                        speak(wordBuffer.toString(), true)
+                        wordBuffer.clear()
+                    }
+                } else {
+                    wordBuffer.append(added)
+                }
+            }
+            "sentence" -> {
+                wordBuffer.append(added)
+                if (added in listOf(".", "!", "?")) {
+                    speak(wordBuffer.toString(), true)
+                    wordBuffer.clear()
+                }
+            }
         }
     }
 
-    private fun speak(text: String, interrupt: Boolean) {
+    private fun speak(rawText: String, interrupt: Boolean) {
+        if (rawText.isBlank()) return
+        val text = TextProcessing.process(this, prefs, rawText)
         if (text.isBlank()) return
 
         val now = System.currentTimeMillis()
-        if (text == lastText && now - lastTime < 200) return
+        if (text == lastText && now - lastTime < 400) return
         lastText = text
         lastTime = now
 
@@ -429,6 +598,8 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         timeRunnable?.let { timeHandler.removeCallbacks(it) }
+        @Suppress("DEPRECATION")
+        phoneStateListener?.let { telephonyManager?.listen(it, PhoneStateListener.LISTEN_NONE) }
         tts?.stop()
         tts?.shutdown()
         tts = null
