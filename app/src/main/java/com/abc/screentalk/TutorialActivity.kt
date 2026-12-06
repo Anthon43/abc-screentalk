@@ -86,8 +86,17 @@ class TutorialActivity : Activity() {
 
     private fun finishTutorial() {
         val prefs = getSharedPreferences("abc_screentalk_settings", Context.MODE_PRIVATE)
+        val alreadyDone = prefs.getBoolean("tutorial_done", false)
         prefs.edit().putBoolean("tutorial_done", true).apply()
+
+        // Pagkatapos ng tutorial sa unang beses, dumeretso sa Accessibility
+        // settings para mas madali itong ma-on agad. Sa mga susunod na beses
+        // (halimbawa, kapag binuksan muli ang tutorial mula sa "Setup Wizard"
+        // sa Settings), hindi na ito awtomatikong gagawin.
         startActivity(Intent(this, MainActivity::class.java))
+        if (!alreadyDone) {
+            startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
         finish()
     }
 }

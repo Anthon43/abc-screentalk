@@ -23,11 +23,33 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var ttsSecondary: TextToSpeech? = null
+    private var ttsSecondaryReady = false
     private var lastText = ""
     private var lastTime = 0L
     private val wordBuffer = StringBuilder()
 
+    // Mga salitang karaniwan sa Tagalog, ginagamit para tantiyahin kung
+    // Tagalog ang isang pangungusap (para sa "depende sa wika" na paglipat)
+    private val tagalogHints = setOf(
+        "ang", "ng", "mga", "sa", "ko", "mo", "siya", "hindi", "oo", "at",
+        "na", "para", "ito", "iyon", "ako", "ikaw", "kami", "tayo", "kayo",
+        "nang", "din", "rin", "lang", "naman", "po", "opo"
+    )
+
     private var ignoreNextFocusEvent = false
+    private val ignoreFocusHandler = Handler(Looper.getMainLooper())
+    private var ignoreFocusResetRunnable: Runnable? = null
+
+    // Itinatakda ang suppress-flag nang may takdang oras na lang, para hindi
+    // ito mabitin kung sakaling hindi dumating ang inaasahang event ng sistema
+    private fun armIgnoreNextFocusEvent() {
+        armIgnoreNextFocusEvent()
+        ignoreFocusResetRunnable?.let { ignoreFocusHandler.removeCallbacks(it) }
+        val r = Runnable { ignoreNextFocusEvent = false }
+        ignoreFocusResetRunnable = r
+        ignoreFocusHandler.postDelayed(r, 700)
+    }
 
     private lateinit var prefs: android.content.SharedPreferences
     private val timeHandler = Handler(Looper.getMainLooper())
@@ -37,11 +59,21 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     private var phoneStateListener: PhoneStateListener? = null
 
     private var currentEnginePackage: String? = null
+    private var currentSecondaryEnginePackage: String? = null
     private val prefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
         when (key) {
             "engine" -> reloadTtsEngine()
-            "rate" -> tts?.setSpeechRate(sharedPrefs.getFloat("rate", 1.0f))
-            "pitch" -> tts?.setPitch(sharedPrefs.getFloat("pitch", 1.0f))
+            "secondary_engine" -> reloadSecondaryTtsEngine()
+            "rate" -> {
+                val r = sharedPrefs.getFloat("rate", 1.0f)
+                tts?.setSpeechRate(r)
+                ttsSecondary?.setSpeechRate(r)
+            }
+            "pitch" -> {
+                val p = sharedPrefs.getFloat("pitch", 1.0f)
+                tts?.setPitch(p)
+                ttsSecondary?.setPitch(p)
+            }
         }
     }
 
@@ -53,9 +85,32 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         reloadTtsEngine()
+        reloadSecondaryTtsEngine()
 
         startTimeAnnouncementLoop()
         startCallerReadingIfEnabled()
+    }
+
+    private fun reloadSecondaryTtsEngine() {
+        val engineName = prefs.getString("secondary_engine", null)
+        if (engineName == currentSecondaryEnginePackage && (ttsSecondary != null || engineName == null)) return
+        currentSecondaryEnginePackage = engineName
+
+        ttsSecondaryReady = false
+        ttsSecondary?.stop()
+        ttsSecondary?.shutdown()
+        ttsSecondary = if (engineName != null) {
+            TextToSpeech(this, { status ->
+                ttsSecondaryReady = status == TextToSpeech.SUCCESS
+                if (ttsSecondaryReady) {
+                    ttsSecondary?.setLanguage(Locale.getDefault())
+                    ttsSecondary?.setSpeechRate(prefs.getFloat("rate", 1.0f))
+                    ttsSecondary?.setPitch(prefs.getFloat("pitch", 1.0f))
+                }
+            }, engineName)
+        } else {
+            null
+        }
     }
 
     // Binubuo (o binubuo ulit) ang TextToSpeech gamit ang kasalukuyang napiling engine.
@@ -220,7 +275,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
                 if (!autoReadNotifications) return
-                speak(describeEvent(event), false)
+                speak(describeEvent(event), false, isNotification = true)
             }
 
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
@@ -346,7 +401,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         }
         val full = items.joinToString(". ") { describeNode(it) }
         speak(full, true)
-        ignoreNextFocusEvent = true
+        armIgnoreNextFocusEvent()
         items[0].performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
     }
 
@@ -395,7 +450,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
         val targetNode = items[next]
         speak(describeNode(targetNode), true)
-        ignoreNextFocusEvent = true
+        armIgnoreNextFocusEvent()
         targetNode.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
         return true
     }
@@ -601,18 +656,52 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun speak(rawText: String, interrupt: Boolean) {
+    private fun speak(rawText: String, interrupt: Boolean, isNotification: Boolean = false) {
         if (rawText.isBlank()) return
         val text = TextProcessing.process(this, prefs, rawText)
         if (text.isBlank()) return
 
         val now = System.currentTimeMillis()
-        if (text == lastText && now - lastTime < 400) return
+        if (text == lastText && now - lastTime < 900) return
         lastText = text
         lastTime = now
 
         val mode = if (interrupt) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        tts?.speak(text, mode, null, "abc-screentalk")
+        chooseEngine(text, isNotification)?.speak(text, mode, null, "abc-screentalk")
+    }
+
+    // Pinipili kung Main o Secondary TTS ang gagamitin, ayon sa tatlong tuntunin:
+    // (A) kung nabigo ang Main, gamitin ang Secondary bilang backup
+    // (B) kung mukhang Tagalog ang teksto, gamitin ang Secondary (kung naka-set)
+    // (C) kung notification o purong numero ang teksto, gamitin ang Secondary (kung naka-set)
+    private fun chooseEngine(text: String, isNotification: Boolean): TextToSpeech? {
+        val secondaryAvailable = ttsSecondary != null && ttsSecondaryReady
+
+        // (A) Backup: kung hindi gumagana ang Main, gamitin na lang ang Secondary
+        if (!ttsReady) {
+            return if (secondaryAvailable) ttsSecondary else null
+        }
+
+        if (secondaryAvailable) {
+            if (isNotification) return ttsSecondary
+            if (looksAllNumeric(text)) return ttsSecondary
+            if (looksTagalog(text)) return ttsSecondary
+        }
+
+        return tts
+    }
+
+    private fun looksAllNumeric(text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return false
+        return trimmed.all { it.isDigit() || it == ' ' || it == '.' || it == ',' || it == ':' }
+    }
+
+    private fun looksTagalog(text: String): Boolean {
+        val words = text.lowercase(Locale.getDefault()).split(Regex("\\W+")).filter { it.isNotBlank() }
+        if (words.isEmpty()) return false
+        val hits = words.count { it in tagalogHints }
+        return hits >= 2
     }
 
     override fun onInterrupt() {
@@ -627,6 +716,9 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         tts?.stop()
         tts?.shutdown()
         tts = null
+        ttsSecondary?.stop()
+        ttsSecondary?.shutdown()
+        ttsSecondary = null
         super.onDestroy()
     }
 }

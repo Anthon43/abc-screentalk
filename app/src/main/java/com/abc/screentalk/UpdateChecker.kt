@@ -6,15 +6,22 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-// Sinusuri kung may bagong bersyon sa GitHub Releases ng repository
+// Sinusuri kung may bagong bersyon sa GitHub Releases, at ngayon ay kinukuha
+// na rin ang direktang link ng APK file mismo (hindi lang ang pahina),
+// para awtomatiko nang ma-download ito sa loob ng app.
 object UpdateChecker {
 
     private const val API_URL = "https://api.github.com/repos/Anthon43/abc-screentalk/releases/latest"
 
-    fun check(currentVersion: String, onResult: (newVersion: String?, downloadUrl: String?) -> Unit) {
+    data class UpdateInfo(
+        val version: String,
+        val apkDownloadUrl: String?,
+        val releasePageUrl: String?
+    )
+
+    fun check(currentVersion: String, onResult: (update: UpdateInfo?) -> Unit) {
         Thread {
-            var resultVersion: String? = null
-            var resultUrl: String? = null
+            var result: UpdateInfo? = null
             try {
                 val conn = URL(API_URL).openConnection() as HttpURLConnection
                 conn.setRequestProperty("Accept", "application/vnd.github+json")
@@ -24,22 +31,36 @@ object UpdateChecker {
                 if (conn.responseCode == 200) {
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
                     val json = JSONObject(body)
-                    // Ang tag ay may anyong "v0.3-12"; kunin lang ang bahaging bersyon (0.3)
                     val rawTag = json.optString("tag_name", "").removePrefix("v")
                     val tag = rawTag.substringBefore("-")
 
                     if (tag.isNotBlank() && tag != currentVersion) {
-                        resultVersion = tag
-                        resultUrl = json.optString("html_url", null)
+                        val pageUrl = json.optString("html_url", null)
+
+                        // Hanapin sa listahan ng mga "assets" ang .apk file
+                        var apkUrl: String? = null
+                        val assets = json.optJSONArray("assets")
+                        if (assets != null) {
+                            for (i in 0 until assets.length()) {
+                                val asset = assets.getJSONObject(i)
+                                val name = asset.optString("name", "")
+                                if (name.endsWith(".apk")) {
+                                    apkUrl = asset.optString("browser_download_url", null)
+                                    break
+                                }
+                            }
+                        }
+
+                        result = UpdateInfo(tag, apkUrl, pageUrl)
                     }
                 }
                 conn.disconnect()
             } catch (e: Exception) {
-                // Walang internet o nabigo ang pagtingin; balewalain lang, susubukan ulit sa susunod na buksan
+                // Walang internet o nabigo ang pagtingin; susubukan ulit sa susunod na buksan
             }
 
             Handler(Looper.getMainLooper()).post {
-                onResult(resultVersion, resultUrl)
+                onResult(result)
             }
         }.start()
     }

@@ -5,6 +5,7 @@
     <string name="main_info">ABC ScreenTalk. To use it, open Accessibility settings, find ABC ScreenTalk, and turn it on.</string>
     <string name="service_on_info">ABC ScreenTalk is on.</string>
     <string name="open_settings">Open Accessibility Settings</string>
+    <string name="settings_button">Settings</string>
 
     <string name="screen_reader_settings_title">Screen Reader Settings</string>
 
@@ -29,6 +30,9 @@
     <string name="engine_label">TTS Engine</string>
     <string name="engine_note_auto_selected">A non-Google voice was selected automatically so ABC ScreenTalk sounds different from TalkBack. You can change it here anytime.</string>
     <string name="engine_note_google_only">Only Google TTS is installed. Download a TTS engine below for a different voice.</string>
+    <string name="secondary_engine_label">Secondary TTS Engine</string>
+    <string name="secondary_engine_desc">Used as backup if the main voice fails, for Tagalog text, and for notifications and numbers.</string>
+    <string name="secondary_engine_none">None</string>
     <string name="test_voice">Test Voice</string>
     <string name="test_voice_text">This is an example of your current voice.</string>
     <string name="save_settings">Save</string>
@@ -137,12 +141,17 @@
     <string name="back_button">Back</string>
 
     <string name="whats_new_title">What\'s New</string>
-    <string name="whats_new_content">Version 0.9\n- Fixed: changing the TTS Engine in Settings now applies right away, without needing to restart the service\n- Fixed: Test Voice now actually uses the engine selected in the dropdown\n\nVersion 0.8\n- Sound Scheme: choose between Classic, Soft, and Chime feedback sounds\n\nVersion 0.7\n- General Settings: setup wizard, element reading toggle, auto-read notifications toggle, invert gestures, custom gesture schemes (A/B/C)\n- Reading Settings: emoji reading, word exclusions, symbol handling, reading granularity, number reading style\n- Feedback volume control\n- Download Sound Skins (developer key)\n- Caller Reading for incoming phone calls\n\nVersion 0.6\n- Feedback Settings: optional sound for swipes, scrolling, and taps\n\nVersion 0.5\n- Fixed TTS engine detection (Eloquence, RHVoice, etc. now show up)\n- Settings screen now scrolls, so every option is reachable\n- Download TTS Engine now asks for the key in a simple dialog\n- Fixed repeated speech while swiping\n- The Accessibility Settings button is hidden once the service is already on\n\nVersion 0.4\n- Time announcement, with a customizable interval\n- Download TTS Engine, unlocked with a developer key\n- Better reading of unlabeled buttons\n- Update notifications in the notification shade\n\nVersion 0.3\n- Auto-update check on launch\n- What\'s New screen\n- About screen\n- Developer API Key field in Settings\n- Automatically picks a non-Google voice when available\n\nVersion 0.2 (release build)\n- First-run tutorial\n- Customizable gestures in Settings\n- Touch exploration on/off toggle\n\nVersion 0.2\n- Voice settings: speech rate, pitch, TTS engine\n- Word-by-word reading while typing\n- New gestures: stop speech, read from top, open notifications\n- Switched to a permanently signed release build\n\nVersion 0.1\n- Swipe right/left to move between items\n- Double-tap to activate\n- Touch exploration (drag to hear items)\n- Back and Home gestures\n\nVersion 0.0\n- First working version: reads focused items, screen titles, and notifications aloud</string>
+    <string name="whats_new_content">Version 1.2\n- "Update Now" downloads and opens the installer for you, instead of needing to find the file on GitHub\n\nVersion 1.1\n- Simpler home screen: just On/Off and Settings\n- Settings now has its own screen with everything in it\n- After the first-run tutorial, Accessibility Settings now opens automatically\n- Reduced repeated speech when swiping\n\nVersion 1.0\n- Secondary TTS Engine: used as backup, for Tagalog text, and for notifications/numbers\n- Speech Rate and Pitch sliders now have +/- buttons and respond to Volume Up/Down while focused\n\nVersion 0.9\n- Fixed: changing the TTS Engine in Settings now applies right away, without needing to restart the service\n- Fixed: Test Voice now actually uses the engine selected in the dropdown\n\nVersion 0.8\n- Sound Scheme: choose between Classic, Soft, and Chime feedback sounds\n\nVersion 0.7\n- General Settings: setup wizard, element reading toggle, auto-read notifications toggle, invert gestures, custom gesture schemes (A/B/C)\n- Reading Settings: emoji reading, word exclusions, symbol handling, reading granularity, number reading style\n- Feedback volume control\n- Download Sound Skins (developer key)\n- Caller Reading for incoming phone calls\n\nVersion 0.6\n- Feedback Settings: optional sound for swipes, scrolling, and taps\n\nVersion 0.5\n- Fixed TTS engine detection (Eloquence, RHVoice, etc. now show up)\n- Settings screen now scrolls, so every option is reachable\n- Download TTS Engine now asks for the key in a simple dialog\n- Fixed repeated speech while swiping\n- The Accessibility Settings button is hidden once the service is already on\n\nVersion 0.4\n- Time announcement, with a customizable interval\n- Download TTS Engine, unlocked with a developer key\n- Better reading of unlabeled buttons\n- Update notifications in the notification shade\n\nVersion 0.3\n- Auto-update check on launch\n- What\'s New screen\n- About screen\n- Developer API Key field in Settings\n- Automatically picks a non-Google voice when available\n\nVersion 0.2 (release build)\n- First-run tutorial\n- Customizable gestures in Settings\n- Touch exploration on/off toggle\n\nVersion 0.2\n- Voice settings: speech rate, pitch, TTS engine\n- Word-by-word reading while typing\n- New gestures: stop speech, read from top, open notifications\n- Switched to a permanently signed release build\n\nVersion 0.1\n- Swipe right/left to move between items\n- Double-tap to activate\n- Touch exploration (drag to hear items)\n- Back and Home gestures\n\nVersion 0.0\n- First working version: reads focused items, screen titles, and notifications aloud</string>
 
     <string name="update_available_title">Update Available</string>
     <string name="update_available_message">A new version of ABC ScreenTalk is available. Open the download page?</string>
     <string name="update_yes">Open</string>
+    <string name="update_now">Update Now</string>
     <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="allow_install_title">Allow Installing Updates</string>
+    <string name="allow_install_message">To update automatically, allow ABC ScreenTalk to install apps. You only need to do this once.</string>
+    <string name="allow_install_button">Allow</string>
     <string name="up_to_date">You have the latest version.</string>
     <string name="update_notification_channel">App Updates</string>
     <string name="update_notification_title">ABC ScreenTalk update available</string>
