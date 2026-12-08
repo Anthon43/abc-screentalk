@@ -27,6 +27,8 @@
     <string name="voice_settings_title">Voice Settings</string>
     <string name="speech_rate_label">Speech Rate</string>
     <string name="pitch_label">Pitch</string>
+    <string name="slider_decrease">Decrease</string>
+    <string name="slider_increase">Increase</string>
     <string name="engine_label">TTS Engine</string>
     <string name="engine_note_auto_selected">A non-Google voice was selected automatically so ABC ScreenTalk sounds different from TalkBack. You can change it here anytime.</string>
     <string name="engine_note_google_only">Only Google TTS is installed. Download a TTS engine below for a different voice.</string>

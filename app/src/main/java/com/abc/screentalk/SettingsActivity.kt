@@ -187,7 +187,7 @@ class SettingsActivity : Activity() {
             isFocusable = true
             setOnFocusChangeListener { _, hasFocus -> focusedSlider = if (hasFocus) this else null }
         }
-        val rateRow = sliderAdjustRow(rateBar)
+        val rateRow = sliderAdjustRow(rateBar, getString(R.string.speech_rate_label))
 
         val pitchLabel = TextView(this).apply { text = getString(R.string.pitch_label) }
         pitchBar = SeekBar(this).apply {
@@ -196,7 +196,7 @@ class SettingsActivity : Activity() {
             isFocusable = true
             setOnFocusChangeListener { _, hasFocus -> focusedSlider = if (hasFocus) this else null }
         }
-        val pitchRow = sliderAdjustRow(pitchBar)
+        val pitchRow = sliderAdjustRow(pitchBar, getString(R.string.pitch_label))
 
         val engineLabel = TextView(this).apply { text = getString(R.string.engine_label) }
         engineSpinner = Spinner(this)
@@ -467,16 +467,37 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun sliderAdjustRow(slider: SeekBar): LinearLayout {
+    private fun sliderAdjustRow(slider: SeekBar, label: String): LinearLayout {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val minusButton = Button(this).apply {
             text = "-"
+            contentDescription = getString(R.string.slider_decrease)
             setOnClickListener { adjustSlider(slider, -sliderStep) }
         }
         val plusButton = Button(this).apply {
             text = "+"
+            contentDescription = getString(R.string.slider_increase)
             setOnClickListener { adjustSlider(slider, sliderStep) }
         }
+
+        // Ang screen reader (TalkBack/Jieshuo) ay accessibility focus ang
+        // ginagamit, hindi view focus. Kung view focus lang ang susubaybayan,
+        // mananatiling null ang focusedSlider at walang epekto ang volume keys.
+        slider.contentDescription = label
+        slider.isFocusable = true
+        slider.isFocusableInTouchMode = true
+        slider.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
+            override fun sendAccessibilityEvent(host: android.view.View, eventType: Int) {
+                when (eventType) {
+                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED ->
+                        focusedSlider = slider
+                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED ->
+                        if (focusedSlider === slider) focusedSlider = null
+                }
+                super.sendAccessibilityEvent(host, eventType)
+            }
+        }
+
         row.addView(minusButton)
         row.addView(slider, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(plusButton)
@@ -490,10 +511,13 @@ class SettingsActivity : Activity() {
         slider.announceForAccessibility("$percent%")
     }
 
-    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+    // Volume Up/Down para sa slider na naka-accessibility focus. Sa
+    // dispatchKeyEvent ito hinahawakan (hindi onKeyDown) para mauna tayo bago
+    // pa mapunta sa system volume ang key.
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         val slider = focusedSlider
-        if (slider != null) {
-            when (keyCode) {
+        if (slider != null && event.action == android.view.KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
                 android.view.KeyEvent.KEYCODE_VOLUME_UP -> {
                     adjustSlider(slider, sliderStep)
                     return true
@@ -502,9 +526,17 @@ class SettingsActivity : Activity() {
                     adjustSlider(slider, -sliderStep)
                     return true
                 }
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    adjustSlider(slider, sliderStep)
+                    return true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    adjustSlider(slider, -sliderStep)
+                    return true
+                }
             }
         }
-        return super.onKeyDown(keyCode, event)
+        return super.dispatchKeyEvent(event)
     }
 
     private fun saveCurrentGesturesToScheme() {
