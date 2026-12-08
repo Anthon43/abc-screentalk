@@ -44,7 +44,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     // Itinatakda ang suppress-flag nang may takdang oras na lang, para hindi
     // ito mabitin kung sakaling hindi dumating ang inaasahang event ng sistema
     private fun armIgnoreNextFocusEvent() {
-        armIgnoreNextFocusEvent()
+        ignoreNextFocusEvent = true
         ignoreFocusResetRunnable?.let { ignoreFocusHandler.removeCallbacks(it) }
         val r = Runnable { ignoreNextFocusEvent = false }
         ignoreFocusResetRunnable = r
