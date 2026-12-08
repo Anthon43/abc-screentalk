@@ -1,8 +1,12 @@
-﻿abc-screentalk.jks
-ABC-ScreenTalk-APK/
-logs.zip
-logs_new/
-logs2.zip
-logs_v9/
-logs3.zip
-logs_v9b/
+# Android build outputs
+build/
+app/build/
+.gradle/
+local.properties
+*.iml
+.idea/
+
+# Logs at repo root
+crash_log.txt
+*.log
+*.apk
