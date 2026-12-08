@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr format="reference" name="nestedScrollViewStyle"/>
+    <color name="androidx_core_ripple_material_light">#1f000000</color>
+    <color name="androidx_core_secondary_text_default_material_light">#8a000000</color>
+    <color name="call_notification_answer_color">#1d873b</color>
+    <color name="call_notification_decline_color">#d93025</color>
+    <color name="notification_action_color_filter">#ffffffff</color>
+    <color name="notification_icon_bg_color">#ff9e9e9e</color>
+    <dimen name="compat_button_inset_horizontal_material">4dp</dimen>
+    <dimen name="compat_button_inset_vertical_material">6dp</dimen>
+    <dimen name="compat_button_padding_horizontal_material">8dp</dimen>
+    <dimen name="compat_button_padding_vertical_material">4dp</dimen>
+    <dimen name="compat_control_corner_material">2dp</dimen>
+    <dimen name="compat_notification_large_icon_max_height">320dp</dimen>
+    <dimen name="compat_notification_large_icon_max_width">320dp</dimen>
+    <dimen name="notification_action_icon_size">32dp</dimen>
+    <dimen name="notification_action_text_size">13sp</dimen>
+    <dimen name="notification_big_circle_margin">12dp</dimen>
+    <dimen name="notification_content_margin_start">8dp</dimen>
+    <dimen name="notification_large_icon_height">64dp</dimen>
+    <dimen name="notification_large_icon_width">64dp</dimen>
+    <dimen name="notification_main_column_padding_top">10dp</dimen>
+    <dimen name="notification_media_narrow_margin">@dimen/notification_content_margin_start</dimen>
+    <dimen name="notification_right_icon_size">16dp</dimen>
+    <dimen name="notification_right_side_padding_top">4dp</dimen>
+    <dimen name="notification_small_icon_background_padding">3dp</dimen>
+    <dimen name="notification_small_icon_size_as_large">24dp</dimen>
+    <dimen name="notification_subtext_size">13sp</dimen>
+    <dimen name="notification_top_pad">10dp</dimen>
+    <dimen name="notification_top_pad_large_text">5dp</dimen>
+    <drawable name="notification_template_icon_bg">#3333B5E5</drawable>
+    <drawable name="notification_template_icon_low_bg">#0cffffff</drawable>
+    <item name="accessibility_action_clickable_span" type="id"/>
+    <item name="accessibility_custom_action_0" type="id"/>
+    <item name="accessibility_custom_action_1" type="id"/>
+    <item name="accessibility_custom_action_10" type="id"/>
+    <item name="accessibility_custom_action_11" type="id"/>
+    <item name="accessibility_custom_action_12" type="id"/>
+    <item name="accessibility_custom_action_13" type="id"/>
+    <item name="accessibility_custom_action_14" type="id"/>
+    <item name="accessibility_custom_action_15" type="id"/>
+    <item name="accessibility_custom_action_16" type="id"/>
+    <item name="accessibility_custom_action_17" type="id"/>
+    <item name="accessibility_custom_action_18" type="id"/>
+    <item name="accessibility_custom_action_19" type="id"/>
+    <item name="accessibility_custom_action_2" type="id"/>
+    <item name="accessibility_custom_action_20" type="id"/>
+    <item name="accessibility_custom_action_21" type="id"/>
+    <item name="accessibility_custom_action_22" type="id"/>
+    <item name="accessibility_custom_action_23" type="id"/>
+    <item name="accessibility_custom_action_24" type="id"/>
+    <item name="accessibility_custom_action_25" type="id"/>
+    <item name="accessibility_custom_action_26" type="id"/>
+    <item name="accessibility_custom_action_27" type="id"/>
+    <item name="accessibility_custom_action_28" type="id"/>
+    <item name="accessibility_custom_action_29" type="id"/>
+    <item name="accessibility_custom_action_3" type="id"/>
+    <item name="accessibility_custom_action_30" type="id"/>
+    <item name="accessibility_custom_action_31" type="id"/>
+    <item name="accessibility_custom_action_4" type="id"/>
+    <item name="accessibility_custom_action_5" type="id"/>
+    <item name="accessibility_custom_action_6" type="id"/>
+    <item name="accessibility_custom_action_7" type="id"/>
+    <item name="accessibility_custom_action_8" type="id"/>
+    <item name="accessibility_custom_action_9" type="id"/>
+    <item name="line1" type="id"/>
+    <item name="line3" type="id"/>
+    <item name="tag_accessibility_actions" type="id"/>
+    <item name="tag_accessibility_clickable_spans" type="id"/>
+    <item name="tag_accessibility_heading" type="id"/>
+    <item name="tag_accessibility_pane_title" type="id"/>
+    <item name="tag_on_apply_window_listener" type="id"/>
+    <item name="tag_on_receive_content_listener" type="id"/>
+    <item name="tag_on_receive_content_mime_types" type="id"/>
+    <item name="tag_screen_reader_focusable" type="id"/>
+    <item name="tag_state_description" type="id"/>
+    <item name="tag_transition_group" type="id"/>
+    <item name="tag_unhandled_key_event_manager" type="id"/>
+    <item name="tag_unhandled_key_listeners" type="id"/>
+    <item name="tag_window_insets_animation_callback" type="id"/>
+    <item name="text" type="id"/>
+    <item name="text2" type="id"/>
+    <item name="title" type="id"/>
+    <id name="view_tree_lifecycle_owner"/>
+    <integer name="status_bar_notification_info_maxnum">999</integer>
+    <string name="about_button">About</string>
+    <string name="about_developer">Developed by Anthony Cadiente</string>
+    <string name="about_title">About ABC ScreenTalk</string>
+    <string name="about_version_prefix">Version</string>
+    <string name="action_next_item">Next item</string>
+    <string name="action_none">Do nothing</string>
+    <string name="action_notifications">Open notifications</string>
+    <string name="action_previous_item">Previous item</string>
+    <string name="action_read_from_top">Read from top</string>
+    <string name="action_stop_speech">Stop speech</string>
+    <string name="allow_elements_reading_toggle">Allow reading of elements</string>
+    <string name="allow_install_button">Allow</string>
+    <string name="allow_install_message">To update automatically, allow ABC ScreenTalk to install apps. You only need to do this once.</string>
+    <string name="allow_install_title">Allow Installing Updates</string>
+    <string name="androidx_startup" translatable="false">androidx.startup</string>
+    <string name="app_name">ABC ScreenTalk</string>
+    <string name="auto_read_notifications_toggle">Automatically read notifications</string>
+    <string name="back_button">Back</string>
+    <string name="call_notification_answer_action">Answer</string>
+    <string name="call_notification_answer_video_action">Video</string>
+    <string name="call_notification_decline_action">Decline</string>
+    <string name="call_notification_hang_up_action">Hang Up</string>
+    <string name="call_notification_incoming_text">Incoming call</string>
+    <string name="call_notification_ongoing_text">Ongoing call</string>
+    <string name="call_notification_screening_text">Screening an incoming call</string>
+    <string name="caller_reading_desc">Reads the caller\'s name and number aloud for incoming phone calls. Caller names and numbers shown inside other apps (like Messenger) are already read by the normal screen reading.</string>
+    <string name="caller_reading_title">Caller Reading</string>
+    <string name="caller_reading_toggle">Read incoming caller name and number</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="developer_key_hint">Not required yet — for future features</string>
+    <string name="developer_key_label">Developer API Key</string>
+    <string name="download_sounds_button">Download Sound Skins</string>
+    <string name="download_sounds_desc">Enter the developer key to browse sound packs. (This opens a general search for now — a built-in catalog may come later.)</string>
+    <string name="download_sounds_title">Download Sound Skins</string>
+    <string name="download_tts_button">Download TTS Engine</string>
+    <string name="download_tts_desc">Enter the developer key to download additional TTS engines from the Play Store.</string>
+    <string name="download_tts_title">Download TTS Engine</string>
+    <string name="engine_label">TTS Engine</string>
+    <string name="engine_note_auto_selected">A non-Google voice was selected automatically so ABC ScreenTalk sounds different from TalkBack. You can change it here anytime.</string>
+    <string name="engine_note_google_only">Only Google TTS is installed. Download a TTS engine below for a different voice.</string>
+    <string name="feedback_settings_title">Feedback Settings</string>
+    <string name="feedback_sound_toggle">Play a sound for gestures and taps</string>
+    <string name="feedback_volume_label">Feedback Volume</string>
+    <string name="general_settings_title">General Settings</string>
+    <string name="gesture_scheme_label">Gesture Scheme</string>
+    <string name="gesture_settings_title">Gesture Settings</string>
+    <string name="gesture_swipe_down">Swipe Down</string>
+    <string name="gesture_swipe_left">Swipe Left</string>
+    <string name="gesture_swipe_right">Swipe Right</string>
+    <string name="gesture_swipe_up">Swipe Up</string>
+    <string name="gesture_two_finger_down">Two-Finger Swipe Down</string>
+    <string name="granularity_character">Character</string>
+    <string name="granularity_label">Reading Granularity (while typing)</string>
+    <string name="granularity_line">Line</string>
+    <string name="granularity_paragraph">Paragraph</string>
+    <string name="granularity_sentence">Sentence</string>
+    <string name="granularity_word">Word</string>
+    <string name="interval_10">Every 10 minutes</string>
+    <string name="interval_15">Every 15 minutes</string>
+    <string name="interval_30">Every 30 minutes</string>
+    <string name="interval_45">Every 45 minutes</string>
+    <string name="interval_5">Every 5 minutes</string>
+    <string name="interval_60">Every 1 hour</string>
+    <string name="invert_gestures_toggle">Invert swipe gestures (left/right)</string>
+    <string name="main_info">ABC ScreenTalk. To use it, open Accessibility settings, find ABC ScreenTalk, and turn it on.</string>
+    <string name="number_digits">As digits (1 2 3)</string>
+    <string name="number_normal">Normal</string>
+    <string name="number_pairs">As pairs (12 34)</string>
+    <string name="number_reading_label">Number Reading</string>
+    <string name="open_settings">Open Accessibility Settings</string>
+    <string name="pitch_label">Pitch</string>
+    <string name="read_emoji_toggle">Read emoji</string>
+    <string name="reading_settings_title">Reading Settings</string>
+    <string name="save_settings">Save</string>
+    <string name="save_to_scheme_button">Save current gestures to this scheme</string>
+    <string name="saved_message">Settings saved</string>
+    <string name="scheme_a">Scheme A</string>
+    <string name="scheme_b">Scheme B</string>
+    <string name="scheme_c">Scheme C</string>
+    <string name="scheme_saved">Scheme saved</string>
+    <string name="screen_reader_settings_title">Screen Reader Settings</string>
+    <string name="secondary_engine_desc">Used as backup if the main voice fails, for Tagalog text, and for notifications and numbers.</string>
+    <string name="secondary_engine_label">Secondary TTS Engine</string>
+    <string name="secondary_engine_none">None</string>
+    <string name="service_description">Reads screen content aloud: buttons, text, and notifications.</string>
+    <string name="service_on_info">ABC ScreenTalk is on.</string>
+    <string name="settings_button">Settings</string>
+    <string name="setup_wizard_button">Run Setup Wizard</string>
+    <string name="slider_decrease">Decrease</string>
+    <string name="slider_increase">Increase</string>
+    <string name="sound_scheme_chime">Chime</string>
+    <string name="sound_scheme_classic">Classic</string>
+    <string name="sound_scheme_label">Sound Scheme</string>
+    <string name="sound_scheme_soft">Soft</string>
+    <string name="speech_rate_label">Speech Rate</string>
+    <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="symbol_all">All</string>
+    <string name="symbol_handling_label">Symbol Handling</string>
+    <string name="symbol_none">None (skip all symbols)</string>
+    <string name="symbol_some">Some (keep . , ! ?)</string>
+    <string name="test_voice">Test Voice</string>
+    <string name="test_voice_text">This is an example of your current voice.</string>
+    <string name="time_announce_interval_label">Interval</string>
+    <string name="time_announce_title">Time Announcement</string>
+    <string name="time_announce_toggle">Announce the time automatically</string>
+    <string name="touch_explore_desc">When on, drag your finger to hear items. Double-tap to activate. When off, a single tap activates directly.</string>
+    <string name="touch_explore_title">Touch Exploration</string>
+    <string name="tutorial_body_1">ABC ScreenTalk is your own screen reader. It reads screen content aloud so you can use your phone by listening instead of looking.</string>
+    <string name="tutorial_body_2">Tap \"Open Accessibility Settings\" on the main screen, find ABC ScreenTalk in the list, and turn the switch on.</string>
+    <string name="tutorial_body_3">Swipe right for the next item, swipe left for the previous item. Double-tap anywhere to activate the focused item. Drag your finger to explore the screen.</string>
+    <string name="tutorial_body_4">Swipe up to stop speech. Swipe down to read the screen from the top. Two fingers swiping down opens notifications. You can change what each gesture does in Settings.</string>
+    <string name="tutorial_done">Get Started</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_title_1">Welcome to ABC ScreenTalk</string>
+    <string name="tutorial_title_2">Turn It On</string>
+    <string name="tutorial_title_3">Basic Gestures</string>
+    <string name="tutorial_title_4">More Gestures</string>
+    <string name="unlock_button">Unlock</string>
+    <string name="unlock_dialog_title">Enter Developer Key</string>
+    <string name="unlock_key_hint">Developer key</string>
+    <string name="unlock_wrong_key">Incorrect key</string>
+    <string name="up_to_date">You have the latest version.</string>
+    <string name="update_available_message">A new version of ABC ScreenTalk is available. Open the download page?</string>
+    <string name="update_available_title">Update Available</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_later">Later</string>
+    <string name="update_notification_channel">App Updates</string>
+    <string name="update_notification_text">Tap to open the download page</string>
+    <string name="update_notification_title">ABC ScreenTalk update available</string>
+    <string name="update_now">Update Now</string>
+    <string name="update_yes">Open</string>
+    <string name="use_custom_gestures_toggle">Use custom gestures</string>
+    <string name="voice_settings_title">Voice Settings</string>
+    <string name="whats_new_button">What\'s New</string>
+    <string name="whats_new_content">Version 1.2\n- "Update Now" downloads and opens the installer for you, instead of needing to find the file on GitHub\n\nVersion 1.1\n- Simpler home screen: just On/Off and Settings\n- Settings now has its own screen with everything in it\n- After the first-run tutorial, Accessibility Settings now opens automatically\n- Reduced repeated speech when swiping\n\nVersion 1.0\n- Secondary TTS Engine: used as backup, for Tagalog text, and for notifications/numbers\n- Speech Rate and Pitch sliders now have +/- buttons and respond to Volume Up/Down while focused\n\nVersion 0.9\n- Fixed: changing the TTS Engine in Settings now applies right away, without needing to restart the service\n- Fixed: Test Voice now actually uses the engine selected in the dropdown\n\nVersion 0.8\n- Sound Scheme: choose between Classic, Soft, and Chime feedback sounds\n\nVersion 0.7\n- General Settings: setup wizard, element reading toggle, auto-read notifications toggle, invert gestures, custom gesture schemes (A/B/C)\n- Reading Settings: emoji reading, word exclusions, symbol handling, reading granularity, number reading style\n- Feedback volume control\n- Download Sound Skins (developer key)\n- Caller Reading for incoming phone calls\n\nVersion 0.6\n- Feedback Settings: optional sound for swipes, scrolling, and taps\n\nVersion 0.5\n- Fixed TTS engine detection (Eloquence, RHVoice, etc. now show up)\n- Settings screen now scrolls, so every option is reachable\n- Download TTS Engine now asks for the key in a simple dialog\n- Fixed repeated speech while swiping\n- The Accessibility Settings button is hidden once the service is already on\n\nVersion 0.4\n- Time announcement, with a customizable interval\n- Download TTS Engine, unlocked with a developer key\n- Better reading of unlabeled buttons\n- Update notifications in the notification shade\n\nVersion 0.3\n- Auto-update check on launch\n- What\'s New screen\n- About screen\n- Developer API Key field in Settings\n- Automatically picks a non-Google voice when available\n\nVersion 0.2 (release build)\n- First-run tutorial\n- Customizable gestures in Settings\n- Touch exploration on/off toggle\n\nVersion 0.2\n- Voice settings: speech rate, pitch, TTS engine\n- Word-by-word reading while typing\n- New gestures: stop speech, read from top, open notifications\n- Switched to a permanently signed release build\n\nVersion 0.1\n- Swipe right/left to move between items\n- Double-tap to activate\n- Touch exploration (drag to hear items)\n- Back and Home gestures\n\nVersion 0.0\n- First working version: reads focused items, screen titles, and notifications aloud</string>
+    <string name="whats_new_title">What\'s New</string>
+    <string name="word_exclusions_hint">e.g. lol, hmm</string>
+    <string name="word_exclusions_label">Word Exclusions (comma-separated)</string>
+    <style name="TextAppearance.Compat.Notification" parent="@android:style/TextAppearance.StatusBar.EventContent"/>
+    <style name="TextAppearance.Compat.Notification.Info">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+    <style name="TextAppearance.Compat.Notification.Line2" parent="TextAppearance.Compat.Notification.Info"/>
+    <style name="TextAppearance.Compat.Notification.Time">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+    <style name="TextAppearance.Compat.Notification.Title" parent="@android:style/TextAppearance.StatusBar.EventContent.Title"/>
+    <style name="Widget.Compat.NotificationActionContainer" parent=""/>
+    <style name="Widget.Compat.NotificationActionText" parent=""/>
+    <declare-styleable name="Capability">
+        
+        <attr format="reference" name="queryPatterns"/>
+        
+        <attr format="boolean" name="shortcutMatchRequired"/>
+    </declare-styleable>
+    <declare-styleable name="ColorStateListItem">
+        
+        <attr name="android:color"/>
+        
+        <attr format="float" name="alpha"/>
+        <attr name="android:alpha"/>
+        
+        <attr format="float" name="lStar"/>
+        <attr name="android:lStar"/>
+    </declare-styleable>
+    <declare-styleable name="FontFamily">
+        
+        <attr format="string" name="fontProviderAuthority"/>
+        
+        <attr format="string" name="fontProviderPackage"/>
+        
+        <attr format="string" name="fontProviderQuery"/>
+        
+        <attr format="reference" name="fontProviderCerts"/>
+        
+        <attr name="fontProviderFetchStrategy">
+            
+            <enum name="blocking" value="0"/>
+            
+            <enum name="async" value="1"/>
+        </attr>
+        
+        <attr format="integer" name="fontProviderFetchTimeout">
+            
+            <enum name="forever" value="-1"/>
+        </attr>
+        
+        <attr format="string" name="fontProviderSystemFontFamily"/>
+    </declare-styleable>
+    <declare-styleable name="FontFamilyFont">
+        
+        <attr name="fontStyle">
+            <enum name="normal" value="0"/>
+            <enum name="italic" value="1"/>
+        </attr>
+        
+        <attr format="reference" name="font"/>
+        
+        <attr format="integer" name="fontWeight"/>
+        
+        <attr format="string" name="fontVariationSettings"/>
+        
+        <attr format="integer" name="ttcIndex"/>
+        
+        <attr name="android:fontStyle"/>
+        <attr name="android:font"/>
+        <attr name="android:fontWeight"/>
+        <attr name="android:fontVariationSettings"/>
+        <attr name="android:ttcIndex"/>
+    </declare-styleable>
+    <declare-styleable name="GradientColor">
+        
+        <attr name="android:startColor"/>
+        
+        <attr name="android:centerColor"/>
+        
+        <attr name="android:endColor"/>
+        
+        <attr name="android:type"/>
+
+        
+        
+        <attr name="android:gradientRadius"/>
+
+        
+        
+        <attr name="android:centerX"/>
+        
+        <attr name="android:centerY"/>
+
+        
+        
+        <attr name="android:startX"/>
+        
+        <attr name="android:startY"/>
+        
+        <attr name="android:endX"/>
+        
+        <attr name="android:endY"/>
+
+        
+        <attr name="android:tileMode"/>
+    </declare-styleable>
+    <declare-styleable name="GradientColorItem">
+        
+        <attr name="android:offset"/>
+        
+        <attr name="android:color"/>
+    </declare-styleable>
+</resources>

@@ -1,0 +1,249 @@
+-- Merging decision tree log ---
+manifest
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:2:1-72:12
+INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:2:1-72:12
+INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:2:1-72:12
+INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:2:1-72:12
+MERGED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.core:core-ktx:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\ee0481a11330c26fe06a00831ef0481b\transformed\core-ktx-1.13.1\AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.0] C:\Users\admin\.gradle\caches\transforms-4\b602daaf2448be52ca00da64464dbe99\transformed\annotation-experimental-1.4.0\AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] C:\Users\admin\.gradle\caches\transforms-4\f0d9cfbdb784c10d6a0f1a5315cd19fe\transformed\lifecycle-runtime-2.6.2\AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\e76f1b767bbdaf61093fe6fdbd88b122\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\admin\.gradle\caches\transforms-4\0f311b49bca424a420b7c2ea65cfd17b\transformed\interpolator-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] C:\Users\admin\.gradle\caches\transforms-4\35b3db2516afa50d8f7eeea7a2525269\transformed\core-runtime-2.2.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\705c330e03d4e2fcb62a924d14782115\transformed\startup-runtime-1.1.1\AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.0.0] C:\Users\admin\.gradle\caches\transforms-4\3cd12336f22dc1b12fb756d64dc91d51\transformed\tracing-1.0.0\AndroidManifest.xml:17:1-24:12
+	package
+		INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+	android:versionName
+		INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+	android:versionCode
+		INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+	xmlns:android
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:4:5-67
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:4:22-64
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:5:5-77
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:5:22-74
+uses-permission#android.permission.REQUEST_INSTALL_PACKAGES
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:9:5-83
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:9:22-80
+uses-permission#android.permission.READ_PHONE_STATE
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:13:5-75
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:13:22-72
+uses-permission#android.permission.READ_CALL_LOG
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:14:5-72
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:14:22-69
+uses-permission#android.permission.READ_CONTACTS
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:15:5-72
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:15:22-69
+queries
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:17:5-25:15
+intent#action:name:android.intent.action.TTS_SERVICE
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:18:9-20:18
+action#android.intent.action.TTS_SERVICE
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:19:13-72
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:19:21-69
+intent#action:name:android.intent.action.VIEW+data:scheme:market
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:21:9-24:18
+action#android.intent.action.VIEW
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:22:13-65
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:22:21-62
+data
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:23:13-45
+	android:scheme
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:23:19-42
+application
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:29:5-71:19
+INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:29:5-71:19
+MERGED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:28:5-89
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\e76f1b767bbdaf61093fe6fdbd88b122\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\e76f1b767bbdaf61093fe6fdbd88b122\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\705c330e03d4e2fcb62a924d14782115\transformed\startup-runtime-1.1.1\AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\705c330e03d4e2fcb62a924d14782115\transformed\startup-runtime-1.1.1\AndroidManifest.xml:25:5-31:19
+	android:extractNativeLibs
+		INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
+	android:label
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:31:9-41
+	android:allowBackup
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:30:9-35
+activity#com.abc.screentalk.MainActivity
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:33:9-40:20
+	android:exported
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:35:13-36
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:34:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:36:13-39:29
+action#android.intent.action.MAIN
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:37:17-69
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:37:25-66
+category#android.intent.category.LAUNCHER
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:38:17-77
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:38:27-74
+activity#com.abc.screentalk.TutorialActivity
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:42:9-44:40
+	android:exported
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:44:13-37
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:43:13-45
+activity#com.abc.screentalk.SettingsActivity
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:46:9-48:40
+	android:exported
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:48:13-37
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:47:13-45
+activity#com.abc.screentalk.AboutActivity
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:50:9-52:40
+	android:exported
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:52:13-37
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:51:13-42
+activity#com.abc.screentalk.WhatsNewActivity
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:54:9-56:40
+	android:exported
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:56:13-37
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:55:13-45
+service#com.abc.screentalk.ScreenTalkService
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:58:9-69:19
+	android:label
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:61:13-45
+	android:exported
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:60:13-36
+	android:permission
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:62:13-79
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:59:13-46
+intent-filter#action:name:android.accessibilityservice.AccessibilityService
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:63:13-65:29
+action#android.accessibilityservice.AccessibilityService
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:64:17-92
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:64:25-89
+meta-data#android.accessibilityservice
+ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:66:13-68:72
+	android:resource
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:68:17-69
+	android:name
+		ADDED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:67:17-60
+uses-sdk
+INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+MERGED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\ee0481a11330c26fe06a00831ef0481b\transformed\core-ktx-1.13.1\AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\ee0481a11330c26fe06a00831ef0481b\transformed\core-ktx-1.13.1\AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.0] C:\Users\admin\.gradle\caches\transforms-4\b602daaf2448be52ca00da64464dbe99\transformed\annotation-experimental-1.4.0\AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.0] C:\Users\admin\.gradle\caches\transforms-4\b602daaf2448be52ca00da64464dbe99\transformed\annotation-experimental-1.4.0\AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] C:\Users\admin\.gradle\caches\transforms-4\f0d9cfbdb784c10d6a0f1a5315cd19fe\transformed\lifecycle-runtime-2.6.2\AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] C:\Users\admin\.gradle\caches\transforms-4\f0d9cfbdb784c10d6a0f1a5315cd19fe\transformed\lifecycle-runtime-2.6.2\AndroidManifest.xml:5:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\e76f1b767bbdaf61093fe6fdbd88b122\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\e76f1b767bbdaf61093fe6fdbd88b122\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\admin\.gradle\caches\transforms-4\0f311b49bca424a420b7c2ea65cfd17b\transformed\interpolator-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\admin\.gradle\caches\transforms-4\0f311b49bca424a420b7c2ea65cfd17b\transformed\interpolator-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] C:\Users\admin\.gradle\caches\transforms-4\35b3db2516afa50d8f7eeea7a2525269\transformed\core-runtime-2.2.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] C:\Users\admin\.gradle\caches\transforms-4\35b3db2516afa50d8f7eeea7a2525269\transformed\core-runtime-2.2.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\705c330e03d4e2fcb62a924d14782115\transformed\startup-runtime-1.1.1\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\705c330e03d4e2fcb62a924d14782115\transformed\startup-runtime-1.1.1\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.0.0] C:\Users\admin\.gradle\caches\transforms-4\3cd12336f22dc1b12fb756d64dc91d51\transformed\tracing-1.0.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.tracing:tracing:1.0.0] C:\Users\admin\.gradle\caches\transforms-4\3cd12336f22dc1b12fb756d64dc91d51\transformed\tracing-1.0.0\AndroidManifest.xml:20:5-22:41
+	android:targetSdkVersion
+		INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:23:9-81
+permission#com.abc.screentalk.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:26:22-94
+uses-permission#com.abc.screentalk.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:26:22-94
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\705c330e03d4e2fcb62a924d14782115\transformed\startup-runtime-1.1.1\AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\admin\.gradle\caches\transforms-4\705c330e03d4e2fcb62a924d14782115\transformed\startup-runtime-1.1.1\AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:28:13-31
+	android:authorities
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:26:13-68
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:27:13-37
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:25:13-67
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:25-92

@@ -29,6 +29,8 @@ class SettingsActivity : Activity() {
     companion object {
         private const val DEVELOPER_UNLOCK_KEY = "ABCSCREENTALK2026"
         private const val PERMISSION_REQUEST_CALLER = 2
+        // Tag para sa adb logcat kung dumarating ba ang volume key sa app.
+        private const val TAG_VOL = "ABCVOL"
     }
 
     private lateinit var prefs: android.content.SharedPreferences
@@ -489,10 +491,14 @@ class SettingsActivity : Activity() {
         slider.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
             override fun sendAccessibilityEvent(host: android.view.View, eventType: Int) {
                 when (eventType) {
-                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED ->
+                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> {
                         focusedSlider = slider
-                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED ->
+                        android.util.Log.i(TAG_VOL, "a11y focus ON $label")
+                    }
+                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED -> {
                         if (focusedSlider === slider) focusedSlider = null
+                        android.util.Log.i(TAG_VOL, "a11y focus OFF $label")
+                    }
                 }
                 super.sendAccessibilityEvent(host, eventType)
             }
@@ -508,31 +514,48 @@ class SettingsActivity : Activity() {
         val newValue = (slider.progress + delta).coerceIn(0, slider.max)
         slider.progress = newValue
         val percent = newValue + 25
+        android.util.Log.i(TAG_VOL, "adjust ${slider.contentDescription} -> $percent%")
         slider.announceForAccessibility("$percent%")
+    }
+
+    // Kung hindi naipadala ang accessibility focus event (maraming screen
+    // reader ang hindi bumabalik sa app), Speech Rate pa rin ang aadjustin
+    // para may gumana pa rin ang volume key.
+    private fun activeSlider(): SeekBar? {
+        focusedSlider?.let { return it }
+        return if (this::rateBar.isInitialized) rateBar else null
     }
 
     // Volume Up/Down para sa slider na naka-accessibility focus. Sa
     // dispatchKeyEvent ito hinahawakan (hindi onKeyDown) para mauna tayo bago
     // pa mapunta sa system volume ang key.
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        val slider = focusedSlider
-        if (slider != null && event.action == android.view.KeyEvent.ACTION_DOWN) {
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) {
             when (event.keyCode) {
-                android.view.KeyEvent.KEYCODE_VOLUME_UP -> {
-                    adjustSlider(slider, sliderStep)
-                    return true
-                }
+                android.view.KeyEvent.KEYCODE_VOLUME_UP,
                 android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                    adjustSlider(slider, -sliderStep)
-                    return true
+                    android.util.Log.i(TAG_VOL, "volume key arrived: ${event.keyCode}")
+                    val slider = activeSlider()
+                    if (slider != null) {
+                        adjustSlider(
+                            slider,
+                            if (event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) sliderStep else -sliderStep
+                        )
+                        return true
+                    }
                 }
-                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    adjustSlider(slider, sliderStep)
-                    return true
-                }
-                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
-                    adjustSlider(slider, -sliderStep)
-                    return true
+            }
+            val slider = focusedSlider
+            if (slider != null) {
+                when (event.keyCode) {
+                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                        adjustSlider(slider, sliderStep)
+                        return true
+                    }
+                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
+                        adjustSlider(slider, -sliderStep)
+                        return true
+                    }
                 }
             }
         }

@@ -1,0 +1,206 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.abc.screentalk"
+4    android:versionCode="18"
+5    android:versionName="1.7" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:4:5-67
+11-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+12-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:5:5-77
+12-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:5:22-74
+13
+14    <!--
+15         Para sa "Update Now": kailangan itong aprubahan ng user nang isang beses
+16         sa Settings bago makapag-alok ang app ng Install dialog nang direkta
+17    -->
+18    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+18-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:9:5-83
+18-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:9:22-80
+19
+20    <!--
+21         Para sa Caller Reading: kailangan para malaman kung may papasok na tawag
+22         at para hanapin ang pangalan ng tumatawag sa Contacts
+23    -->
+24    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+24-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:13:5-75
+24-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:13:22-72
+25    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+25-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:14:5-72
+25-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:14:22-69
+26    <uses-permission android:name="android.permission.READ_CONTACTS" />
+26-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:15:5-72
+26-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:15:22-69
+27
+28    <queries>
+28-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:17:5-25:15
+29        <intent>
+29-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:18:9-20:18
+30            <action android:name="android.intent.action.TTS_SERVICE" />
+30-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:19:13-72
+30-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:19:21-69
+31        </intent>
+32        <intent>
+32-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:21:9-24:18
+33            <action android:name="android.intent.action.VIEW" />
+33-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:22:13-65
+33-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:22:21-62
+34
+35            <data android:scheme="market" />
+35-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:23:13-45
+35-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:23:19-42
+36        </intent>
+37    </queries>
+38
+39    <permission
+39-->[androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:22:5-24:47
+40        android:name="com.abc.screentalk.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+40-->[androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:23:9-81
+41        android:protectionLevel="signature" />
+41-->[androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:24:9-44
+42
+43    <uses-permission android:name="com.abc.screentalk.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+43-->[androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:26:5-97
+43-->[androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:26:22-94
+44    <!--
+45 allowBackup=true para awtomatikong maibalik ang settings (TTS engine,
+46         gestures, reading settings) pagkatapos ma-install muli ang app
+47    -->
+48    <application
+48-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:29:5-71:19
+49        android:allowBackup="true"
+49-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:30:9-35
+50        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+50-->[androidx.core:core:1.13.1] C:\Users\admin\.gradle\caches\transforms-4\8e0a0bff2d388b6446750efdf4a5758f\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
+51        android:debuggable="true"
+52        android:extractNativeLibs="false"
+53        android:label="@string/app_name" >
+53-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:31:9-41
+54        <activity
+54-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:33:9-40:20
+55            android:name="com.abc.screentalk.MainActivity"
+55-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:34:13-41
+56            android:exported="true" >
+56-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:35:13-36
+57            <intent-filter>
+57-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:36:13-39:29
+58                <action android:name="android.intent.action.MAIN" />
+58-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:37:17-69
+58-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:37:25-66
+59
+60                <category android:name="android.intent.category.LAUNCHER" />
+60-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:38:17-77
+60-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:38:27-74
+61            </intent-filter>
+62        </activity>
+63        <activity
+63-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:42:9-44:40
+64            android:name="com.abc.screentalk.TutorialActivity"
+64-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:43:13-45
+65            android:exported="false" />
+65-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:44:13-37
+66        <activity
+66-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:46:9-48:40
+67            android:name="com.abc.screentalk.SettingsActivity"
+67-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:47:13-45
+68            android:exported="false" />
+68-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:48:13-37
+69        <activity
+69-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:50:9-52:40
+70            android:name="com.abc.screentalk.AboutActivity"
+70-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:51:13-42
+71            android:exported="false" />
+71-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:52:13-37
+72        <activity
+72-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:54:9-56:40
+73            android:name="com.abc.screentalk.WhatsNewActivity"
+73-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:55:13-45
+74            android:exported="false" />
+74-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:56:13-37
+75
+76        <service
+76-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:58:9-69:19
+77            android:name="com.abc.screentalk.ScreenTalkService"
+77-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:59:13-46
+78            android:exported="true"
+78-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:60:13-36
+79            android:label="@string/app_name"
+79-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:61:13-45
+80            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+80-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:62:13-79
+81            <intent-filter>
+81-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:63:13-65:29
+82                <action android:name="android.accessibilityservice.AccessibilityService" />
+82-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:64:17-92
+82-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:64:25-89
+83            </intent-filter>
+84
+85            <meta-data
+85-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:66:13-68:72
+86                android:name="android.accessibilityservice"
+86-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:67:17-60
+87                android:resource="@xml/accessibility_service_config" />
+87-->C:\Users\admin\Downloads\abc-screentalk-files\app\src\main\AndroidManifest.xml:68:17-69
+88        </service>
+89
+90        <provider
+90-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:24:9-32:20
+91            android:name="androidx.startup.InitializationProvider"
+91-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:25:13-67
+92            android:authorities="com.abc.screentalk.androidx-startup"
+92-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:26:13-68
+93            android:exported="false" >
+93-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:27:13-37
+94            <meta-data
+94-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:29:13-31:52
+95                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+95-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:30:17-85
+96                android:value="androidx.startup" />
+96-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:31:17-49
+97        </provider>
+98
+99        <receiver
+99-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:34:9-52:20
+100            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+100-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:35:13-76
+101            android:directBootAware="false"
+101-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:36:13-44
+102            android:enabled="true"
+102-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:37:13-35
+103            android:exported="true"
+103-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:38:13-36
+104            android:permission="android.permission.DUMP" >
+104-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:39:13-57
+105            <intent-filter>
+105-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:40:13-42:29
+106                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+106-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:17-91
+106-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:25-88
+107            </intent-filter>
+108            <intent-filter>
+108-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:43:13-45:29
+109                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+109-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:17-85
+109-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:25-82
+110            </intent-filter>
+111            <intent-filter>
+111-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:46:13-48:29
+112                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+112-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:17-88
+112-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:25-85
+113            </intent-filter>
+114            <intent-filter>
+114-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:49:13-51:29
+115                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+115-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:17-95
+115-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\admin\.gradle\caches\transforms-4\11ebe01246d7a8d94dde9e71ed2babc3\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:25-92
+116            </intent-filter>
+117        </receiver>
+118    </application>
+119
+120</manifest>
