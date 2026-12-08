@@ -10,3 +10,6 @@ local.properties
 crash_log.txt
 *.log
 *.apk
+
+# Stray build logs
+logs_*/
