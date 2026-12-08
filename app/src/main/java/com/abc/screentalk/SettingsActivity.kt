@@ -29,8 +29,6 @@ class SettingsActivity : Activity() {
     companion object {
         private const val DEVELOPER_UNLOCK_KEY = "ABCSCREENTALK2026"
         private const val PERMISSION_REQUEST_CALLER = 2
-        // Tag para sa adb logcat kung dumarating ba ang volume key sa app.
-        private const val TAG_VOL = "ABCVOL"
     }
 
     private lateinit var prefs: android.content.SharedPreferences
@@ -51,7 +49,6 @@ class SettingsActivity : Activity() {
     private lateinit var engineSpinner: Spinner
     private lateinit var engineNote: TextView
     private lateinit var secondaryEngineSpinner: Spinner
-    private var focusedSlider: SeekBar? = null
     private val sliderStep = 5
 
     // Touch / feedback
@@ -183,22 +180,32 @@ class SettingsActivity : Activity() {
         // ============== VOICE SETTINGS ==============
         val voiceTitle = sectionTitle(getString(R.string.voice_settings_title))
         val rateLabel = TextView(this).apply { text = getString(R.string.speech_rate_label) }
+        val rateValueField = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(((prefs.getFloat("rate", 1.0f) * 100).toInt()).toString())
+            setSingleLine(true)
+        }
         rateBar = SeekBar(this).apply {
             max = 275
             progress = (prefs.getFloat("rate", 1.0f) * 100).toInt() - 25
             isFocusable = true
-            setOnFocusChangeListener { _, hasFocus -> focusedSlider = if (hasFocus) this else null }
+            contentDescription = getString(R.string.speech_rate_label)
         }
-        val rateRow = sliderAdjustRow(rateBar, getString(R.string.speech_rate_label))
+        val rateRow = sliderAdjustRow(rateBar, getString(R.string.speech_rate_label), rateValueField)
 
         val pitchLabel = TextView(this).apply { text = getString(R.string.pitch_label) }
+        val pitchValueField = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(((prefs.getFloat("pitch", 1.0f) * 100).toInt()).toString())
+            setSingleLine(true)
+        }
         pitchBar = SeekBar(this).apply {
             max = 275
             progress = (prefs.getFloat("pitch", 1.0f) * 100).toInt() - 25
             isFocusable = true
-            setOnFocusChangeListener { _, hasFocus -> focusedSlider = if (hasFocus) this else null }
+            contentDescription = getString(R.string.pitch_label)
         }
-        val pitchRow = sliderAdjustRow(pitchBar, getString(R.string.pitch_label))
+        val pitchRow = sliderAdjustRow(pitchBar, getString(R.string.pitch_label), pitchValueField)
 
         val engineLabel = TextView(this).apply { text = getString(R.string.engine_label) }
         engineSpinner = Spinner(this)
@@ -469,7 +476,7 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun sliderAdjustRow(slider: SeekBar, label: String): LinearLayout {
+    private fun sliderAdjustRow(slider: SeekBar, label: String, valueField: EditText): LinearLayout {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val minusButton = Button(this).apply {
             text = "-"
@@ -482,85 +489,61 @@ class SettingsActivity : Activity() {
             setOnClickListener { adjustSlider(slider, sliderStep) }
         }
 
-        // Ang screen reader (TalkBack/Jieshuo) ay accessibility focus ang
-        // ginagamit, hindi view focus. Kung view focus lang ang susubaybayan,
-        // mananatiling null ang focusedSlider at walang epekto ang volume keys.
         slider.contentDescription = label
         slider.isFocusable = true
         slider.isFocusableInTouchMode = true
-        slider.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
-            override fun sendAccessibilityEvent(host: android.view.View, eventType: Int) {
-                when (eventType) {
-                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> {
-                        focusedSlider = slider
-                        android.util.Log.i(TAG_VOL, "a11y focus ON $label")
-                    }
-                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED -> {
-                        if (focusedSlider === slider) focusedSlider = null
-                        android.util.Log.i(TAG_VOL, "a11y focus OFF $label")
-                    }
+
+        // I-sync ang slider at ang numeric na field.
+        slider.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                val percent = progress + 25
+                if (valueField.text.toString() != percent.toString()) {
+                    valueField.setText(percent.toString())
                 }
-                super.sendAccessibilityEvent(host, eventType)
+                // Nag-a-announce ng porsyento kapag nagbago ang slider
+                // (hindi tuwing drag, para hindi masikip ang anunsyo).
+                if (!fromUser) {
+                    slider.announceForAccessibility("$percent%")
+                }
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
+                slider.announceForAccessibility("${sb.progress + 25}%")
+            }
+        })
+
+        // Pag-commit ng numeric na input, i-apply sa slider.
+        val applyInput = {
+            val typed = valueField.text.toString().toIntOrNull()
+            if (typed != null) {
+                val clamped = typed.coerceIn(25, 300)
+                slider.progress = clamped - 25
+                valueField.setText(clamped.toString())
+            } else {
+                valueField.setText((slider.progress + 25).toString())
             }
         }
+        valueField.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                applyInput(); true
+            } else false
+        }
+        valueField.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) applyInput() }
 
         row.addView(minusButton)
         row.addView(slider, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(plusButton)
+        row.addView(valueField, LinearLayout.LayoutParams(160, LinearLayout.LayoutParams.WRAP_CONTENT))
         return row
     }
 
     private fun adjustSlider(slider: SeekBar, delta: Int) {
         val newValue = (slider.progress + delta).coerceIn(0, slider.max)
         slider.progress = newValue
-        val percent = newValue + 25
-        android.util.Log.i(TAG_VOL, "adjust ${slider.contentDescription} -> $percent%")
-        slider.announceForAccessibility("$percent%")
+        // Ang announce ay gagawin ng OnSeekBarChangeListener (fromUser=false).
     }
 
-    // Kung hindi naipadala ang accessibility focus event (maraming screen
-    // reader ang hindi bumabalik sa app), Speech Rate pa rin ang aadjustin
-    // para may gumana pa rin ang volume key.
-    private fun activeSlider(): SeekBar? {
-        focusedSlider?.let { return it }
-        return if (this::rateBar.isInitialized) rateBar else null
-    }
 
-    // Volume Up/Down para sa slider na naka-accessibility focus. Sa
-    // dispatchKeyEvent ito hinahawakan (hindi onKeyDown) para mauna tayo bago
-    // pa mapunta sa system volume ang key.
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if (event.action == android.view.KeyEvent.ACTION_DOWN) {
-            when (event.keyCode) {
-                android.view.KeyEvent.KEYCODE_VOLUME_UP,
-                android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                    android.util.Log.i(TAG_VOL, "volume key arrived: ${event.keyCode}")
-                    val slider = activeSlider()
-                    if (slider != null) {
-                        adjustSlider(
-                            slider,
-                            if (event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) sliderStep else -sliderStep
-                        )
-                        return true
-                    }
-                }
-            }
-            val slider = focusedSlider
-            if (slider != null) {
-                when (event.keyCode) {
-                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        adjustSlider(slider, sliderStep)
-                        return true
-                    }
-                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
-                        adjustSlider(slider, -sliderStep)
-                        return true
-                    }
-                }
-            }
-        }
-        return super.dispatchKeyEvent(event)
-    }
 
     private fun saveCurrentGesturesToScheme() {
         val schemeIdx = gestureSchemeSpinner.selectedItemPosition
