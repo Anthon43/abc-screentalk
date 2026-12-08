@@ -39,6 +39,16 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
     )
 
     private var ignoreNextFocusEvent = false
+
+    companion object {
+        @Volatile var instance: ScreenTalkService? = null
+        @Volatile var volumeKeySliderCallback: ((delta: Int) -> Unit)? = null
+        // Ginagamit ng SettingsActivity para mag-announce ng porsyento
+        // gamit ang TTS ng service (mas maaasahan kaysa announceForAccessibility).
+        fun announcePercent(percent: Int) {
+            instance?.speak("$percent%", true)
+        }
+    }
     private val ignoreFocusHandler = Handler(Looper.getMainLooper())
     private var ignoreFocusResetRunnable: Runnable? = null
 
@@ -83,6 +93,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        instance = this
         prefs = getSharedPreferences("abc_screentalk_settings", Context.MODE_PRIVATE)
 
         applyTouchExplorationSetting()
@@ -253,14 +264,6 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             ttsReady = true
             speak("ABC ScreenTalk is on", true)
         }
-    }
-
-    // Callback na itinakda ng SettingsActivity kapag nakabukas ito. Kung may
-    // nag-register, ang volume key ay mag-a-adjust ng slider sa halip na
-    // magbago ang system volume.
-    companion object {
-        @Volatile
-        var volumeKeySliderCallback: ((delta: Int) -> Unit)? = null
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {

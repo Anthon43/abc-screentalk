@@ -528,7 +528,9 @@ class SettingsActivity : Activity() {
             }
             override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
             override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
-                slider.announceForAccessibility("${sb.progress + 25}%")
+                val p = sb.progress + 25
+                slider.announceForAccessibility("$p%")
+                ScreenTalkService.announcePercent(p)
             }
         })
 
@@ -540,6 +542,7 @@ class SettingsActivity : Activity() {
                 slider.progress = clamped - 25
                 valueField.setText(clamped.toString())
                 slider.announceForAccessibility("$clamped%")
+                ScreenTalkService.announcePercent(clamped)
             } else {
                 valueField.setText((slider.progress + 25).toString())
             }
@@ -563,6 +566,7 @@ class SettingsActivity : Activity() {
         slider.progress = newValue
         val percent = newValue + 25
         slider.announceForAccessibility("$percent%")
+        ScreenTalkService.announcePercent(percent)
     }
 
 
