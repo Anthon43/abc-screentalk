@@ -24,8 +24,10 @@
         </intent>
     </queries>
 
+    <!-- allowBackup=true para awtomatikong maibalik ang settings (TTS engine,
+         gestures, reading settings) pagkatapos ma-install muli ang app -->
     <application
-        android:allowBackup="false"
+        android:allowBackup="true"
         android:label="@string/app_name">
 
         <activity

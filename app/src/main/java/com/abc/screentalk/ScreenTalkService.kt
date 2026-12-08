@@ -389,10 +389,10 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
     private fun readFromTop() {
         val root = rootInActiveWindow
-        if (root == null) {
-            speak("Nothing on screen", true)
-            return
-        }
+        // Huwag magsalita kapag wala pang aktibong window: madalas itong
+        // nangyayari habang nag-a-animate pa lang ang app o bagong bukas,
+        // at nakakaistorbo ang "Nothing on screen" sa ganitong pagkakataon.
+        if (root == null) return
         val items = ArrayList<AccessibilityNodeInfo>()
         collect(root, items, false)
         if (items.isEmpty()) {
@@ -407,10 +407,8 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
 
     private fun move(forward: Boolean): Boolean {
         val root = rootInActiveWindow
-        if (root == null) {
-            speak("Nothing on screen", true)
-            return true
-        }
+        // Tahimik lang kapag wala pang aktibong window (transient sa pagbukas)
+        if (root == null) return true
 
         val items = ArrayList<AccessibilityNodeInfo>()
         collect(root, items, false)
