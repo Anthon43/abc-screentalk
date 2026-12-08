@@ -50,6 +50,7 @@ class SettingsActivity : Activity() {
     private lateinit var engineNote: TextView
     private lateinit var secondaryEngineSpinner: Spinner
     private val sliderStep = 5
+    private var focusedSlider: SeekBar? = null
 
     // Touch / feedback
     private lateinit var touchExploreCheck: CheckBox
@@ -466,6 +467,14 @@ class SettingsActivity : Activity() {
 
         loadEngines()
         tts = TextToSpeech(this) { }
+
+        // Volume key: i-adjust ang focused (o rate) slider, 5% bawat pindot.
+        ScreenTalkService.volumeKeySliderCallback = { delta ->
+            runOnUiThread {
+                val target = focusedSlider ?: rateBar
+                adjustSlider(target, delta)
+            }
+        }
     }
 
     private fun sectionTitle(text: String): TextView {
@@ -493,6 +502,19 @@ class SettingsActivity : Activity() {
         slider.isFocusable = true
         slider.isFocusableInTouchMode = true
 
+        // Subaybayan ang accessibility-focused na slider para sa volume key.
+        slider.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
+            override fun sendAccessibilityEvent(host: android.view.View, eventType: Int) {
+                when (eventType) {
+                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED ->
+                        focusedSlider = slider
+                    android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED ->
+                        if (focusedSlider === slider) focusedSlider = null
+                }
+                super.sendAccessibilityEvent(host, eventType)
+            }
+        }
+
         // I-sync ang slider at ang numeric na field.
         slider.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
@@ -501,11 +523,8 @@ class SettingsActivity : Activity() {
                 if (valueField.text.toString() != percent.toString()) {
                     valueField.setText(percent.toString())
                 }
-                // Nag-a-announce ng porsyento kapag nagbago ang slider
-                // (hindi tuwing drag, para hindi masikip ang anunsyo).
-                if (!fromUser) {
-                    slider.announceForAccessibility("$percent%")
-                }
+                // Ang anunsyo ay ginagawa sa interaction point (buttons/numeric/drag)
+                // para hindi mag-double kapag volume key ang nag-trigger.
             }
             override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
             override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
@@ -520,6 +539,7 @@ class SettingsActivity : Activity() {
                 val clamped = typed.coerceIn(25, 300)
                 slider.progress = clamped - 25
                 valueField.setText(clamped.toString())
+                slider.announceForAccessibility("$clamped%")
             } else {
                 valueField.setText((slider.progress + 25).toString())
             }
@@ -541,7 +561,8 @@ class SettingsActivity : Activity() {
     private fun adjustSlider(slider: SeekBar, delta: Int) {
         val newValue = (slider.progress + delta).coerceIn(0, slider.max)
         slider.progress = newValue
-        // Ang announce ay gagawin ng OnSeekBarChangeListener (fromUser=false).
+        val percent = newValue + 25
+        slider.announceForAccessibility("$percent%")
     }
 
 
@@ -747,6 +768,7 @@ class SettingsActivity : Activity() {
     }
 
     override fun onDestroy() {
+        ScreenTalkService.volumeKeySliderCallback = null
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()

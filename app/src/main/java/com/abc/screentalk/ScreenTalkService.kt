@@ -13,6 +13,7 @@ import android.provider.ContactsContract
 import android.speech.tts.TextToSpeech
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyManager
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.text.SimpleDateFormat
@@ -85,6 +86,12 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         prefs = getSharedPreferences("abc_screentalk_settings", Context.MODE_PRIVATE)
 
         applyTouchExplorationSetting()
+
+        // Tiyakin na naka-on ang key event filtering para ma-intercept ang
+        // volume keys (ginagamit sa Settings para i-adjust ang Speech Rate/Pitch).
+        val info = serviceInfo ?: AccessibilityServiceInfo()
+        info.flags = info.flags or AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+        serviceInfo = info
 
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         reloadTtsEngine()
@@ -246,6 +253,23 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
             ttsReady = true
             speak("ABC ScreenTalk is on", true)
         }
+    }
+
+    // Callback na itinakda ng SettingsActivity kapag nakabukas ito. Kung may
+    // nag-register, ang volume key ay mag-a-adjust ng slider sa halip na
+    // magbago ang system volume.
+    companion object {
+        @Volatile
+        var volumeKeySliderCallback: ((delta: Int) -> Unit)? = null
+    }
+
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (event.action != KeyEvent.ACTION_DOWN) return false
+        if (event.keyCode != KeyEvent.KEYCODE_VOLUME_UP && event.keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) return false
+        val cb = volumeKeySliderCallback ?: return false
+        val delta = if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) 5 else -5
+        cb(delta)
+        return true
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
