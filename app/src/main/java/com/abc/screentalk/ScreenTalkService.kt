@@ -51,6 +51,9 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         ignoreFocusHandler.postDelayed(r, 700)
     }
 
+    private var lastNavText = ""
+    private var lastNavTime = 0L
+
     private lateinit var prefs: android.content.SharedPreferences
     private val timeHandler = Handler(Looper.getMainLooper())
     private var timeRunnable: Runnable? = null
@@ -259,11 +262,14 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
                 }
                 if (!elementsReadingOn) return
                 val node = event.source
-                if (node != null) speak(describeNode(node), true)
+                if (node != null) speakNav(describeNode(node))
             }
 
             AccessibilityEvent.TYPE_VIEW_HOVER_ENTER -> {
                 if (!elementsReadingOn) return
+                // Sa loob ng maikling sandali matapos ang swipe, sarili nating
+                // focus action ang gumagalaw, kaya huwag nang sumawsaw dito
+                if (System.currentTimeMillis() - lastNavTime < 400) return
                 val node = event.source
                 if (node != null) focusUnder(node)
             }
@@ -447,7 +453,7 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
         }
 
         val targetNode = items[next]
-        speak(describeNode(targetNode), true)
+        speakNav(describeNode(targetNode))
         armIgnoreNextFocusEvent()
         targetNode.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
         return true
@@ -652,6 +658,17 @@ class ScreenTalkService : AccessibilityService(), TextToSpeech.OnInitListener {
                 }
             }
         }
+    }
+
+    // Bumabasa ng item habang nag-navigate. Hindi na inuulit ang kaparehong
+    // teksto nang sunod-sunod (2.5s), kaya hindi na "doble" ang naririnig
+    // kapag may focus event pa na dumating pagkatapos ng sariling move().
+    private fun speakNav(text: String) {
+        val now = System.currentTimeMillis()
+        if (text == lastNavText && now - lastNavTime < 2500) return
+        lastNavText = text
+        lastNavTime = now
+        speak(text, true)
     }
 
     private fun speak(rawText: String, interrupt: Boolean, isNotification: Boolean = false) {
