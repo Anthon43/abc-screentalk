@@ -497,6 +497,7 @@ class SettingsActivity : Activity() {
         slider.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
                 val percent = progress + 25
+                slider.contentDescription = "$label, $percent%"
                 if (valueField.text.toString() != percent.toString()) {
                     valueField.setText(percent.toString())
                 }
