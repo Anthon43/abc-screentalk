@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeViewAccessibilityFocused|typeViewHoverEnter|typeWindowStateChanged|typeNotificationStateChanged|typeViewTextChanged"
+    android:accessibilityEventTypes="typeViewAccessibilityFocused|typeViewHoverEnter|typeWindowStateChanged|typeWindowContentChanged|typeNotificationStateChanged|typeViewTextChanged"
     android:accessibilityFeedbackType="feedbackSpoken"
     android:accessibilityFlags="flagDefault|flagReportViewIds|flagIncludeNotImportantViews|flagRequestTouchExplorationMode|flagRequestFilterKeyEvents"
     android:canRetrieveWindowContent="true"

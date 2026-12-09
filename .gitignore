@@ -6,10 +6,16 @@ local.properties
 *.iml
 .idea/
 
-# Logs at repo root
+# Secrets
+*.jks
+*.keystore
+
+# Logs and zips
 crash_log.txt
 *.log
 *.apk
-
-# Stray build logs
+*.zip
 logs_*/
+
+# Source archive
+ScreenTalk-source.zip

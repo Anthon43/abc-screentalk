@@ -6,8 +6,18 @@
     <string name="service_on_info">ABC ScreenTalk is on.</string>
     <string name="open_settings">Open Accessibility Settings</string>
     <string name="settings_button">Settings</string>
+    <string name="screen_state_announce_toggle">Announce when the screen turns on, locks or unlocks</string>
+    <string name="screen_on_announce">Screen on</string>
+    <string name="screen_locked_announce">Screen locked</string>
+    <string name="screen_unlocked_announce">Screen unlocked</string>
 
     <string name="screen_reader_settings_title">Screen Reader Settings</string>
+
+    <!-- Main screen -->
+    <string name="turn_on_button">Turn on ABC ScreenTalk</string>
+    <string name="turn_off_button">Turn off ABC ScreenTalk</string>
+    <string name="tutorial_button">Tutorial</string>
+    <string name="service_off_toast">ABC ScreenTalk is off</string>
 
     <!-- General -->
     <string name="general_settings_title">General Settings</string>
@@ -107,6 +117,11 @@
     <string name="time_announce_title">Time Announcement</string>
     <string name="time_announce_toggle">Announce the time automatically</string>
     <string name="time_announce_interval_label">Interval</string>
+    <string name="time_voice_label">Time Voice</string>
+    <string name="time_voice_same">Same as main voice</string>
+    <string name="time_voice_language_label">Time Voice Language</string>
+    <string name="time_language_default">Phone language</string>
+    <string name="time_language_tagalog">Tagalog</string>
     <string name="interval_5">Every 5 minutes</string>
     <string name="interval_10">Every 10 minutes</string>
     <string name="interval_15">Every 15 minutes</string>

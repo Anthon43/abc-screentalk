@@ -19,6 +19,26 @@ object UpdateChecker {
         val releasePageUrl: String?
     )
 
+    // Totoo lang kung mas bago ang nasa GitHub kaysa sa naka-install.
+    // Dating paghahambing ng teksto, kaya nag-aalerto kahit mas bago na
+    // ang app sa phone (halimbawa: 2.2 sa phone, 2.1 sa GitHub).
+    private fun isNewer(remote: String, local: String): Boolean {
+        val r = numbers(remote)
+        val l = numbers(local)
+        if (r.isEmpty()) return false
+        for (i in 0 until maxOf(r.size, l.size)) {
+            val a = r.getOrElse(i) { 0 }
+            val b = l.getOrElse(i) { 0 }
+            if (a != b) return a > b
+        }
+        return false
+    }
+
+    private fun numbers(version: String): List<Int> {
+        return version.split(".", "-", "_", " ")
+            .mapNotNull { it.toIntOrNull() }
+    }
+
     fun check(currentVersion: String, onResult: (update: UpdateInfo?) -> Unit) {
         Thread {
             var result: UpdateInfo? = null
@@ -34,7 +54,7 @@ object UpdateChecker {
                     val rawTag = json.optString("tag_name", "").removePrefix("v")
                     val tag = rawTag.substringBefore("-")
 
-                    if (tag.isNotBlank() && tag != currentVersion) {
+                    if (tag.isNotBlank() && isNewer(tag, currentVersion)) {
                         val pageUrl = json.optString("html_url", null)
 
                         // Hanapin sa listahan ng mga "assets" ang .apk file

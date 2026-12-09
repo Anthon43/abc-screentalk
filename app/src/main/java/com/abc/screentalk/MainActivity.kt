@@ -8,11 +8,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.LinearLayout
@@ -22,8 +24,8 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
-// Simpleng unang screen: status ng service, button na "On/Off," at
-// button papunta sa Settings. Dito na lang ang buong settings (SettingsActivity).
+// Unang screen: status, On/Off button, Tutorial, at Settings.
+// Ang "Open Accessibility Settings" ay unang beses lang lumalabas.
 class MainActivity : Activity() {
 
     companion object {
@@ -31,9 +33,11 @@ class MainActivity : Activity() {
         private const val UPDATE_NOTIFICATION_ID = 1001
     }
 
-    private lateinit var prefs: android.content.SharedPreferences
-    private lateinit var infoText: TextView
-    private lateinit var openSettingsButton: Button
+    private lateinit var prefs: SharedPreferences
+    private lateinit var statusText: TextView
+    private lateinit var onOffButton: Button
+    private lateinit var openAccessibilityButton: Button
+    private var pendingApkUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,11 +57,18 @@ class MainActivity : Activity() {
             setPadding(48, 48, 48, 48)
         }
 
-        infoText = TextView(this).apply { textSize = 18f }
+        statusText = TextView(this).apply {
+            textSize = 18f
+            setPadding(0, 0, 0, 24)
+        }
 
-        openSettingsButton = Button(this).apply {
-            text = getString(R.string.open_settings)
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        onOffButton = Button(this).apply {
+            setOnClickListener { toggleService() }
+        }
+
+        val tutorialButton = Button(this).apply {
+            text = getString(R.string.tutorial_button)
+            setOnClickListener { startActivity(Intent(this@MainActivity, TutorialActivity::class.java)) }
         }
 
         val settingsButton = Button(this).apply {
@@ -65,23 +76,44 @@ class MainActivity : Activity() {
             setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
         }
 
-        layout.addView(infoText)
-        layout.addView(openSettingsButton)
+        openAccessibilityButton = Button(this).apply {
+            text = getString(R.string.open_settings)
+            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        }
+
+        layout.addView(statusText)
+        layout.addView(onOffButton)
+        layout.addView(tutorialButton)
         layout.addView(settingsButton)
+        layout.addView(openAccessibilityButton)
         setContentView(layout)
 
         checkForUpdate()
     }
 
-    private fun updateServiceStatusDisplay() {
-        val isOn = isAccessibilityServiceEnabled()
-        if (isOn) {
-            infoText.text = getString(R.string.service_on_info)
-            openSettingsButton.visibility = android.view.View.GONE
+    // Isang button lang para sa On at Off, para hindi na kailangang pumunta
+    // sa Accessibility settings ng phone para ito patayin.
+    private fun toggleService() {
+        if (isAccessibilityServiceEnabled()) {
+            prefs.edit().putBoolean("service_enabled_once", true).apply()
+            ScreenTalkService.turnOff()
+            Toast.makeText(this, getString(R.string.service_off_toast), Toast.LENGTH_SHORT).show()
+            statusText.postDelayed({ updateStatus() }, 400)
         } else {
-            infoText.text = getString(R.string.main_info)
-            openSettingsButton.visibility = android.view.View.VISIBLE
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+    }
+
+    private fun updateStatus() {
+        val isOn = isAccessibilityServiceEnabled()
+        statusText.text = getString(if (isOn) R.string.service_on_info else R.string.main_info)
+        onOffButton.text = getString(if (isOn) R.string.turn_off_button else R.string.turn_on_button)
+
+        // Ang Open Accessibility Settings ay para lang sa unang beses.
+        // Pagkatapos ma-on kahit isang beses, hindi na ito lumalabas.
+        val everOn = isOn || prefs.getBoolean("service_enabled_once", false)
+        openAccessibilityButton.visibility =
+            if (!isOn && !everOn) View.VISIBLE else View.GONE
     }
 
     private fun isAccessibilityServiceEnabled(): Boolean {
@@ -90,8 +122,8 @@ class MainActivity : Activity() {
             android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK
         )
         return enabledServices.any {
-            it.resolveInfo?.serviceInfo?.packageName == packageName &&
-                it.resolveInfo?.serviceInfo?.name == ScreenTalkService::class.java.name
+            val si = it.resolveInfo?.serviceInfo ?: return@any false
+            si.packageName == packageName && si.name.endsWith("ScreenTalkService")
         }
     }
 
@@ -117,8 +149,6 @@ class MainActivity : Activity() {
         }
     }
 
-    private var pendingApkUrl: String? = null
-
     private fun checkForUpdate() {
         val currentVersion = try {
             packageManager.getPackageInfo(packageName, 0).versionName
@@ -127,7 +157,12 @@ class MainActivity : Activity() {
         }
 
         UpdateChecker.check(currentVersion) { update ->
-            if (update != null) {
+            if (update == null) {
+                // Walang bagong bersyon: alisin ang lumang notification
+                // kung may naiwan pa mula sa dating pagbukas.
+                getSystemService(NotificationManager::class.java)
+                    ?.cancel(UPDATE_NOTIFICATION_ID)
+            } else {
                 postUpdateNotification(update)
                 if (!isFinishing) {
                     val canAutoInstall = update.apkDownloadUrl != null
@@ -150,6 +185,7 @@ class MainActivity : Activity() {
             }
         }
     }
+
 
     // "Update Now": sinusuri muna kung pinapayagan ng user ang pag-install
     // ng app na ito bago mag-download, dahil kailangan ito ng Android.
@@ -177,7 +213,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        updateServiceStatusDisplay()
+        updateStatus()
 
         // Kapag bumalik mula sa "Allow install from this source," ituloy
         // na ang pag-download kung pinayagan na

@@ -23,7 +23,7 @@ object FeedbackSound {
         return toneGenerator
     }
 
-    enum class Kind { NEXT, PREVIOUS, STOP, READ_FROM_TOP, NOTIFICATIONS, CLICK }
+    enum class Kind { NEXT, PREVIOUS, STOP, READ_FROM_TOP, NOTIFICATIONS, CLICK, TIME }
 
     // Bawat kind ay may kaukulang tono at tagal (milliseconds), depende sa scheme
     private fun toneFor(scheme: String, kind: Kind): Pair<Int, Int> {
@@ -35,6 +35,7 @@ object FeedbackSound {
                 Kind.READ_FROM_TOP -> ToneGenerator.TONE_SUP_CONFIRM to 70
                 Kind.NOTIFICATIONS -> ToneGenerator.TONE_SUP_CONFIRM to 90
                 Kind.CLICK -> ToneGenerator.TONE_SUP_PIP to 25
+                Kind.TIME -> ToneGenerator.TONE_SUP_PIP to 45
             }
             "chime" -> when (kind) {
                 Kind.NEXT -> ToneGenerator.TONE_CDMA_ALERT_NETWORK_LITE to 90
@@ -43,6 +44,7 @@ object FeedbackSound {
                 Kind.READ_FROM_TOP -> ToneGenerator.TONE_CDMA_DIAL_TONE_LITE to 80
                 Kind.NOTIFICATIONS -> ToneGenerator.TONE_CDMA_CONFIRM to 100
                 Kind.CLICK -> ToneGenerator.TONE_CDMA_PIP to 40
+                Kind.TIME -> ToneGenerator.TONE_CDMA_CONFIRM to 110
             }
             else -> when (kind) { // "classic" (default)
                 Kind.NEXT -> ToneGenerator.TONE_PROP_BEEP to 60
@@ -51,6 +53,7 @@ object FeedbackSound {
                 Kind.READ_FROM_TOP -> ToneGenerator.TONE_PROP_ACK to 80
                 Kind.NOTIFICATIONS -> ToneGenerator.TONE_PROP_PROMPT to 100
                 Kind.CLICK -> ToneGenerator.TONE_PROP_BEEP to 40
+                Kind.TIME -> ToneGenerator.TONE_PROP_ACK to 90
             }
         }
     }

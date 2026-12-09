@@ -9,79 +9,51 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import android.widget.ArrayAdapter
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.view.Gravity
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
-// Dito na nilipat ang buong settings ng screen reader, para ang unang
-// screen (MainActivity) ay manatiling simple: On/Off at Settings na lang.
+// Buong settings ng screen reader.
+// Walang Save button: bawat pagbabago ay agad na nase-save.
+// Walang drop down list: ita-tap lang ang option at pipili sa listahan.
 class SettingsActivity : Activity() {
 
     companion object {
         private const val DEVELOPER_UNLOCK_KEY = "ABCSCREENTALK2026"
         private const val PERMISSION_REQUEST_CALLER = 2
+        private const val SLIDER_STEP = 5
     }
 
     private lateinit var prefs: android.content.SharedPreferences
     private var tts: TextToSpeech? = null
     private var engines: List<EngineUtils.EngineEntry> = emptyList()
 
-    // General
-    private lateinit var allowElementsCheck: CheckBox
-    private lateinit var autoReadNotifCheck: CheckBox
-    private lateinit var invertGesturesCheck: CheckBox
-    private lateinit var useCustomGesturesCheck: CheckBox
-    private lateinit var gestureSchemeSpinner: Spinner
-    private val schemeIds = listOf("A", "B", "C")
+    private var engineIndex = 0
+    private var secondaryIndex = 0
 
-    // Voice
     private lateinit var rateBar: SeekBar
     private lateinit var pitchBar: SeekBar
-    private lateinit var engineSpinner: Spinner
-    private lateinit var engineNote: TextView
-    private lateinit var secondaryEngineSpinner: Spinner
-    private val sliderStep = 5
     private var focusedSlider: SeekBar? = null
+    private val sliderMeta = mutableMapOf<SeekBar, Pair<Int, (Int) -> Unit>>()
 
-    // Touch / feedback
-    private lateinit var touchExploreCheck: CheckBox
-    private lateinit var feedbackSoundCheck: CheckBox
-    private lateinit var feedbackVolumeBar: SeekBar
-    private lateinit var soundSchemeSpinner: Spinner
+    private val schemeIds = listOf("A", "B", "C")
     private val soundSchemeIds = listOf("classic", "soft", "chime")
-
-    // Reading settings
-    private lateinit var readEmojiCheck: CheckBox
-    private lateinit var wordExclusionsField: EditText
-    private lateinit var symbolHandlingSpinner: Spinner
     private val symbolModeIds = listOf("none", "some", "all")
-    private lateinit var granularitySpinner: Spinner
     private val granularityIds = listOf("character", "word", "line", "sentence", "paragraph")
-    private lateinit var numberReadingSpinner: Spinner
     private val numberModeIds = listOf("normal", "digits", "pairs")
-
-    // Time announcement
-    private lateinit var timeAnnounceCheck: CheckBox
-    private lateinit var intervalSpinner: Spinner
     private val intervalMinutesValues = listOf(5, 10, 15, 30, 45, 60)
-    private val intervalLabelsRes = listOf(
-        R.string.interval_5, R.string.interval_10, R.string.interval_15,
-        R.string.interval_30, R.string.interval_45, R.string.interval_60
-    )
-
-    // Caller reading
-    private lateinit var callerReadingCheck: CheckBox
-
-    private lateinit var developerKeyField: EditText
+    private val timeLanguageIds = listOf("default", "tl")
 
     private val gestureKeys = listOf(
         "gesture_swipe_right" to "next_item",
@@ -106,11 +78,14 @@ class SettingsActivity : Activity() {
         R.string.action_notifications,
         R.string.action_none
     )
-    private val gestureSpinners = mutableListOf<Spinner>()
+    private val gestureButtons = mutableListOf<Button>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("abc_screentalk_settings", Context.MODE_PRIVATE)
+
+        engines = EngineUtils.listEngines(packageManager)
+        loadSavedEngineIndices()
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -146,71 +121,59 @@ class SettingsActivity : Activity() {
             setOnClickListener { startActivity(Intent(this@SettingsActivity, TutorialActivity::class.java)) }
         }
 
-        allowElementsCheck = CheckBox(this).apply {
-            text = getString(R.string.allow_elements_reading_toggle)
-            isChecked = prefs.getBoolean("elements_reading_enabled", true)
-        }
-        autoReadNotifCheck = CheckBox(this).apply {
-            text = getString(R.string.auto_read_notifications_toggle)
-            isChecked = prefs.getBoolean("auto_read_notifications", true)
-        }
-        invertGesturesCheck = CheckBox(this).apply {
-            text = getString(R.string.invert_gestures_toggle)
-            isChecked = prefs.getBoolean("invert_gestures", false)
-        }
-        useCustomGesturesCheck = CheckBox(this).apply {
-            text = getString(R.string.use_custom_gestures_toggle)
-            isChecked = prefs.getBoolean("use_custom_gestures", true)
-        }
+        val allowElementsCheck = autoCheck(getString(R.string.allow_elements_reading_toggle), "elements_reading_enabled", true)
+        val autoReadNotifCheck = autoCheck(getString(R.string.auto_read_notifications_toggle), "auto_read_notifications", true)
+        val invertGesturesCheck = autoCheck(getString(R.string.invert_gestures_toggle), "invert_gestures", false)
+        val screenStateCheck = autoCheck(getString(R.string.screen_state_announce_toggle), "screen_state_announce_enabled", true)
+        val useCustomGesturesCheck = autoCheck(getString(R.string.use_custom_gestures_toggle), "use_custom_gestures", true)
 
-        val schemeLabel = TextView(this).apply { text = getString(R.string.gesture_scheme_label) }
-        gestureSchemeSpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item,
-                listOf(getString(R.string.scheme_a), getString(R.string.scheme_b), getString(R.string.scheme_c))
-            )
-            val saved = prefs.getString("active_gesture_scheme", "A") ?: "A"
-            val idx = schemeIds.indexOf(saved)
-            if (idx >= 0) setSelection(idx)
-        }
-        val saveSchemeButton = Button(this).apply {
-            text = getString(R.string.save_to_scheme_button)
-            setOnClickListener { saveCurrentGesturesToScheme() }
+        val schemeButton = choiceButton(
+            getString(R.string.gesture_scheme_label),
+            schemeIds.map { getString(R.string.scheme_a).replace("A", it) },
+            schemeIds.indexOf(prefs.getString("active_gesture_scheme", "A") ?: "A").coerceAtLeast(0)
+        ) { index ->
+            saveString("active_gesture_scheme", schemeIds[index])
+            refreshGestureButtons()
         }
 
         // ============== VOICE SETTINGS ==============
         val voiceTitle = sectionTitle(getString(R.string.voice_settings_title))
+
         val rateLabel = TextView(this).apply { text = getString(R.string.speech_rate_label) }
-        val rateValueField = EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            setText(((prefs.getFloat("rate", 1.0f) * 100).toInt()).toString())
-            setSingleLine(true)
-        }
         rateBar = SeekBar(this).apply {
             max = 275
             progress = (prefs.getFloat("rate", 1.0f) * 100).toInt() - 25
             isFocusable = true
-            contentDescription = getString(R.string.speech_rate_label)
         }
-        val rateRow = sliderAdjustRow(rateBar, getString(R.string.speech_rate_label), rateValueField)
+        val rateRow = sliderRow(rateBar, getString(R.string.speech_rate_label)) { percent ->
+            saveFloat("rate", percent / 100f)
+        }
 
         val pitchLabel = TextView(this).apply { text = getString(R.string.pitch_label) }
-        val pitchValueField = EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            setText(((prefs.getFloat("pitch", 1.0f) * 100).toInt()).toString())
-            setSingleLine(true)
-        }
         pitchBar = SeekBar(this).apply {
             max = 275
             progress = (prefs.getFloat("pitch", 1.0f) * 100).toInt() - 25
             isFocusable = true
-            contentDescription = getString(R.string.pitch_label)
         }
-        val pitchRow = sliderAdjustRow(pitchBar, getString(R.string.pitch_label), pitchValueField)
+        val pitchRow = sliderRow(pitchBar, getString(R.string.pitch_label)) { percent ->
+            saveFloat("pitch", percent / 100f)
+        }
 
-        val engineLabel = TextView(this).apply { text = getString(R.string.engine_label) }
-        engineSpinner = Spinner(this)
-        engineNote = TextView(this).apply { textSize = 14f; setPadding(0, 4, 0, 8) }
+        val engineNames = if (engines.isEmpty()) listOf("Default") else engines.map { it.label }
+        val engineButton = choiceButton(getString(R.string.engine_label), engineNames, engineIndex) { index ->
+            engineIndex = index
+            if (index in engines.indices) saveString("engine", engines[index].packageName)
+        }
+        val engineNote = TextView(this).apply {
+            textSize = 14f
+            setPadding(0, 4, 0, 8)
+            val onlyGoogle = engines.size <= 1 || engines.all { it.packageName.contains("google", ignoreCase = true) }
+            text = if (prefs.getString("engine", null) == null) {
+                if (onlyGoogle) getString(R.string.engine_note_google_only)
+                else getString(R.string.engine_note_auto_selected)
+            } else ""
+        }
+
         val testButton = Button(this).apply {
             text = getString(R.string.test_voice)
             setOnClickListener { testVoice() }
@@ -224,7 +187,15 @@ class SettingsActivity : Activity() {
             text = getString(R.string.secondary_engine_desc)
             textSize = 14f
         }
-        secondaryEngineSpinner = Spinner(this)
+        val secondaryOptions = mutableListOf(getString(R.string.secondary_engine_none))
+        secondaryOptions.addAll(engineNames)
+        val secondaryButton = choiceButton(
+            getString(R.string.secondary_engine_label), secondaryOptions, secondaryIndex
+        ) { index ->
+            secondaryIndex = index
+            if (index == 0) removeKey("secondary_engine")
+            else if (index - 1 in engines.indices) saveString("secondary_engine", engines[index - 1].packageName)
+        }
 
         // ============== DOWNLOAD TTS ==============
         val downloadTitle = sectionTitle(getString(R.string.download_tts_title))
@@ -254,95 +225,94 @@ class SettingsActivity : Activity() {
             text = getString(R.string.touch_explore_desc)
             setPadding(0, 0, 0, 8)
         }
-        touchExploreCheck = CheckBox(this).apply {
-            text = getString(R.string.touch_explore_title)
-            isChecked = prefs.getBoolean("touch_exploration", true)
-        }
+        val touchExploreCheck = autoCheck(getString(R.string.touch_explore_title), "touch_exploration", true)
 
         // ============== READING SETTINGS ==============
         val readingTitle = sectionTitle(getString(R.string.reading_settings_title))
-        readEmojiCheck = CheckBox(this).apply {
-            text = getString(R.string.read_emoji_toggle)
-            isChecked = prefs.getBoolean("read_emoji", true)
-        }
+        val readEmojiCheck = autoCheck(getString(R.string.read_emoji_toggle), "read_emoji", true)
+
         val exclusionsLabel = TextView(this).apply { text = getString(R.string.word_exclusions_label) }
-        wordExclusionsField = EditText(this).apply {
+        val wordExclusionsField = EditText(this).apply {
             hint = getString(R.string.word_exclusions_hint)
             setText(prefs.getString("word_exclusions", ""))
+            addTextChangedListener(autoText("word_exclusions"))
         }
-        val symbolLabel = TextView(this).apply { text = getString(R.string.symbol_handling_label) }
-        symbolHandlingSpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item,
-                listOf(getString(R.string.symbol_none), getString(R.string.symbol_some), getString(R.string.symbol_all))
-            )
-            val saved = prefs.getString("symbol_handling", "some") ?: "some"
-            val idx = symbolModeIds.indexOf(saved)
-            if (idx >= 0) setSelection(idx)
-        }
-        val granularityLabel = TextView(this).apply { text = getString(R.string.granularity_label) }
-        granularitySpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item,
-                listOf(
-                    getString(R.string.granularity_character), getString(R.string.granularity_word),
-                    getString(R.string.granularity_line), getString(R.string.granularity_sentence),
-                    getString(R.string.granularity_paragraph)
-                )
-            )
-            val saved = prefs.getString("reading_granularity", "word") ?: "word"
-            val idx = granularityIds.indexOf(saved)
-            if (idx >= 0) setSelection(idx)
-        }
-        val numberLabel = TextView(this).apply { text = getString(R.string.number_reading_label) }
-        numberReadingSpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item,
-                listOf(getString(R.string.number_normal), getString(R.string.number_digits), getString(R.string.number_pairs))
-            )
-            val saved = prefs.getString("number_reading_mode", "normal") ?: "normal"
-            val idx = numberModeIds.indexOf(saved)
-            if (idx >= 0) setSelection(idx)
-        }
+
+        val symbolButton = choiceButton(
+            getString(R.string.symbol_handling_label),
+            listOf(getString(R.string.symbol_none), getString(R.string.symbol_some), getString(R.string.symbol_all)),
+            symbolModeIds.indexOf(prefs.getString("symbol_handling", "some") ?: "some").coerceAtLeast(0)
+        ) { index -> saveString("symbol_handling", symbolModeIds[index]) }
+
+        val granularityButton = choiceButton(
+            getString(R.string.granularity_label),
+            listOf(
+                getString(R.string.granularity_character), getString(R.string.granularity_word),
+                getString(R.string.granularity_line), getString(R.string.granularity_sentence),
+                getString(R.string.granularity_paragraph)
+            ),
+            granularityIds.indexOf(prefs.getString("reading_granularity", "word") ?: "word").coerceAtLeast(0)
+        ) { index -> saveString("reading_granularity", granularityIds[index]) }
+
+        val numberButton = choiceButton(
+            getString(R.string.number_reading_label),
+            listOf(getString(R.string.number_normal), getString(R.string.number_digits), getString(R.string.number_pairs)),
+            numberModeIds.indexOf(prefs.getString("number_reading_mode", "normal") ?: "normal").coerceAtLeast(0)
+        ) { index -> saveString("number_reading_mode", numberModeIds[index]) }
 
         // ============== FEEDBACK SETTINGS ==============
         val feedbackTitle = sectionTitle(getString(R.string.feedback_settings_title))
-        feedbackSoundCheck = CheckBox(this).apply {
-            text = getString(R.string.feedback_sound_toggle)
-            isChecked = prefs.getBoolean("feedback_sound", false)
-        }
+        val feedbackSoundCheck = autoCheck(getString(R.string.feedback_sound_toggle), "feedback_sound", false)
+
         val feedbackVolumeLabel = TextView(this).apply { text = getString(R.string.feedback_volume_label) }
-        feedbackVolumeBar = SeekBar(this).apply {
+        val feedbackVolumeBar = SeekBar(this).apply {
             max = 100
             progress = prefs.getInt("feedback_volume", 60)
         }
-        val soundSchemeLabel = TextView(this).apply { text = getString(R.string.sound_scheme_label) }
-        soundSchemeSpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item,
-                listOf(getString(R.string.sound_scheme_classic), getString(R.string.sound_scheme_soft), getString(R.string.sound_scheme_chime))
-            )
-            val saved = prefs.getString("sound_scheme", "classic") ?: "classic"
-            val idx = soundSchemeIds.indexOf(saved)
-            if (idx >= 0) setSelection(idx)
+        val feedbackVolumeRow = sliderRow(feedbackVolumeBar, getString(R.string.feedback_volume_label), min = 0) { percent ->
+            saveInt("feedback_volume", percent)
         }
+
+        val soundSchemeButton = choiceButton(
+            getString(R.string.sound_scheme_label),
+            listOf(
+                getString(R.string.sound_scheme_classic),
+                getString(R.string.sound_scheme_soft),
+                getString(R.string.sound_scheme_chime)
+            ),
+            soundSchemeIds.indexOf(prefs.getString("sound_scheme", "classic") ?: "classic").coerceAtLeast(0)
+        ) { index -> saveString("sound_scheme", soundSchemeIds[index]) }
 
         // ============== TIME ANNOUNCEMENT ==============
         val timeTitle = sectionTitle(getString(R.string.time_announce_title))
-        timeAnnounceCheck = CheckBox(this).apply {
-            text = getString(R.string.time_announce_toggle)
-            isChecked = prefs.getBoolean("time_announce_enabled", false)
+        val timeAnnounceCheck = autoCheck(getString(R.string.time_announce_toggle), "time_announce_enabled", false)
+
+        val intervalButton = choiceButton(
+            getString(R.string.time_announce_interval_label),
+            listOf(
+                getString(R.string.interval_5), getString(R.string.interval_10), getString(R.string.interval_15),
+                getString(R.string.interval_30), getString(R.string.interval_45), getString(R.string.interval_60)
+            ),
+            intervalMinutesValues.indexOf(prefs.getInt("time_announce_interval", 30)).coerceAtLeast(0)
+        ) { index -> saveInt("time_announce_interval", intervalMinutesValues[index]) }
+
+        val timeVoiceOptions = mutableListOf(getString(R.string.time_voice_same))
+        timeVoiceOptions.addAll(engineNames)
+        val savedTimeEngine = prefs.getString("time_voice_engine", null)
+        val timeVoiceIndex = if (savedTimeEngine == null) 0
+        else engines.indexOfFirst { it.packageName == savedTimeEngine }.let { if (it >= 0) it + 1 else 0 }
+        val timeVoiceButton = choiceButton(
+            getString(R.string.time_voice_label), timeVoiceOptions, timeVoiceIndex
+        ) { index ->
+            if (index == 0) removeKey("time_voice_engine")
+            else if (index - 1 in engines.indices) saveString("time_voice_engine", engines[index - 1].packageName)
         }
-        val intervalLabel = TextView(this).apply { text = getString(R.string.time_announce_interval_label) }
-        intervalSpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item,
-                intervalLabelsRes.map { getString(it) }
-            )
-            val savedInterval = prefs.getInt("time_announce_interval", 30)
-            val idx = intervalMinutesValues.indexOf(savedInterval)
-            if (idx >= 0) setSelection(idx)
-        }
+
+        val timeLanguageButton = choiceButton(
+            getString(R.string.time_voice_language_label),
+            listOf(getString(R.string.time_language_default), getString(R.string.time_language_tagalog)),
+            timeLanguageIds.indexOf(prefs.getString("time_voice_language", "default") ?: "default").coerceAtLeast(0)
+        ) { index -> saveString("time_voice_language", timeLanguageIds[index]) }
 
         // ============== CALLER READING ==============
         val callerTitle = sectionTitle(getString(R.string.caller_reading_title))
@@ -350,10 +320,11 @@ class SettingsActivity : Activity() {
             text = getString(R.string.caller_reading_desc)
             setPadding(0, 0, 0, 8)
         }
-        callerReadingCheck = CheckBox(this).apply {
+        val callerReadingCheck = CheckBox(this).apply {
             text = getString(R.string.caller_reading_toggle)
             isChecked = prefs.getBoolean("caller_reading_enabled", false)
             setOnCheckedChangeListener { _, checked ->
+                saveBoolean("caller_reading_enabled", checked)
                 if (checked) requestCallerReadingPermissions()
             }
         }
@@ -361,11 +332,12 @@ class SettingsActivity : Activity() {
         // ============== GESTURE SETTINGS ==============
         val gestureTitle = sectionTitle(getString(R.string.gesture_settings_title))
 
-        // ============== DEVELOPER KEY (for future online features) ==============
+        // ============== DEVELOPER KEY ==============
         val devKeyLabel = sectionTitle(getString(R.string.developer_key_label))
-        developerKeyField = EditText(this).apply {
+        val developerKeyField = EditText(this).apply {
             hint = getString(R.string.developer_key_hint)
             setText(prefs.getString("developer_api_key", ""))
+            addTextChangedListener(autoText("developer_api_key"))
         }
 
         content.addView(backButton)
@@ -378,23 +350,21 @@ class SettingsActivity : Activity() {
         content.addView(allowElementsCheck)
         content.addView(autoReadNotifCheck)
         content.addView(invertGesturesCheck)
+        content.addView(screenStateCheck)
         content.addView(useCustomGesturesCheck)
-        content.addView(schemeLabel)
-        content.addView(gestureSchemeSpinner)
-        content.addView(saveSchemeButton)
+        content.addView(schemeButton)
 
         content.addView(voiceTitle)
         content.addView(rateLabel)
         content.addView(rateRow)
         content.addView(pitchLabel)
         content.addView(pitchRow)
-        content.addView(engineLabel)
-        content.addView(engineSpinner)
+        content.addView(engineButton)
         content.addView(engineNote)
         content.addView(testButton)
         content.addView(secondaryEngineLabel)
         content.addView(secondaryEngineDesc)
-        content.addView(secondaryEngineSpinner)
+        content.addView(secondaryButton)
 
         content.addView(downloadTitle)
         content.addView(downloadDesc)
@@ -412,60 +382,46 @@ class SettingsActivity : Activity() {
         content.addView(readEmojiCheck)
         content.addView(exclusionsLabel)
         content.addView(wordExclusionsField)
-        content.addView(symbolLabel)
-        content.addView(symbolHandlingSpinner)
-        content.addView(granularityLabel)
-        content.addView(granularitySpinner)
-        content.addView(numberLabel)
-        content.addView(numberReadingSpinner)
+        content.addView(symbolButton)
+        content.addView(granularityButton)
+        content.addView(numberButton)
 
         content.addView(feedbackTitle)
         content.addView(feedbackSoundCheck)
         content.addView(feedbackVolumeLabel)
-        content.addView(feedbackVolumeBar)
-        content.addView(soundSchemeLabel)
-        content.addView(soundSchemeSpinner)
+        content.addView(feedbackVolumeRow)
+        content.addView(soundSchemeButton)
 
         content.addView(timeTitle)
         content.addView(timeAnnounceCheck)
-        content.addView(intervalLabel)
-        content.addView(intervalSpinner)
+        content.addView(intervalButton)
+        content.addView(timeVoiceButton)
+        content.addView(timeLanguageButton)
 
         content.addView(callerTitle)
         content.addView(callerDesc)
         content.addView(callerReadingCheck)
 
         content.addView(gestureTitle)
-
-        val actionLabels = actionLabelsRes.map { getString(it) }
         for (i in gestureKeys.indices) {
             val (key, defaultAction) = gestureKeys[i]
             val label = TextView(this).apply { text = getString(gestureLabelsRes[i]) }
-            val spinner = Spinner(this).apply {
-                adapter = ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, actionLabels)
-            }
-            val savedAction = prefs.getString(key, defaultAction)
-            val savedIndex = actionIds.indexOf(savedAction)
-            if (savedIndex >= 0) spinner.setSelection(savedIndex)
-
+            val button = choiceButton(
+                getString(gestureLabelsRes[i]),
+                actionLabelsRes.map { getString(it) },
+                actionIds.indexOf(prefs.getString(key, defaultAction)).coerceAtLeast(0)
+            ) { index -> saveGesture(key, actionIds[index]) }
+            gestureButtons.add(button)
             content.addView(label)
-            content.addView(spinner)
-            gestureSpinners.add(spinner)
+            content.addView(button)
         }
 
         content.addView(devKeyLabel)
         content.addView(developerKeyField)
 
-        val saveButton = Button(this).apply {
-            text = getString(R.string.save_settings)
-            setOnClickListener { saveSettings() }
-        }
-        content.addView(saveButton)
-
         val scrollView = ScrollView(this).apply { addView(content) }
         setContentView(scrollView)
 
-        loadEngines()
         tts = TextToSpeech(this) { }
 
         // Volume key: i-adjust ang focused (o rate) slider, 5% bawat pindot.
@@ -477,6 +433,10 @@ class SettingsActivity : Activity() {
         }
     }
 
+    // ---------------------------------------------------------------
+    // Mga tulong sa UI at sa auto-save
+    // ---------------------------------------------------------------
+
     private fun sectionTitle(text: String): TextView {
         return TextView(this).apply {
             this.text = text
@@ -485,24 +445,109 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun sliderAdjustRow(slider: SeekBar, label: String, valueField: EditText): LinearLayout {
+    private fun saveString(key: String, value: String) {
+        prefs.edit().putString(key, value).apply()
+    }
+
+    private fun saveBoolean(key: String, value: Boolean) {
+        prefs.edit().putBoolean(key, value).apply()
+    }
+
+    private fun saveInt(key: String, value: Int) {
+        prefs.edit().putInt(key, value).apply()
+    }
+
+    private fun saveFloat(key: String, value: Float) {
+        prefs.edit().putFloat(key, value).apply()
+    }
+
+    private fun removeKey(key: String) {
+        prefs.edit().remove(key).apply()
+    }
+
+    // Check box na agad nase-save
+    private fun autoCheck(label: String, key: String, default: Boolean): CheckBox {
+        return CheckBox(this).apply {
+            text = label
+            isChecked = prefs.getBoolean(key, default)
+            setOnCheckedChangeListener { _, checked -> saveBoolean(key, checked) }
+        }
+    }
+
+    // Text field na agad nase-save
+    private fun autoText(key: String): TextWatcher {
+        return object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                saveString(key, s?.toString() ?: "")
+            }
+        }
+    }
+
+    // Button na pag-tap ay nagbubukas ng listahan. Walang drop down.
+    private fun choiceButton(
+        label: String,
+        options: List<String>,
+        selected: Int,
+        onSelected: (Int) -> Unit
+    ): Button {
+        var current = selected.coerceIn(0, (options.size - 1).coerceAtLeast(0))
+
+        fun caption(): String =
+            if (current in options.indices) "$label: ${options[current]}" else label
+
+        val button = Button(this).apply {
+            isAllCaps = false
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            text = caption()
+            contentDescription = caption()
+            setOnClickListener {
+                AlertDialog.Builder(this@SettingsActivity)
+                    .setTitle(label)
+                    .setSingleChoiceItems(options.toTypedArray(), current) { dialog, which ->
+                        current = which
+                        val newCaption = if (which in options.indices) "$label: ${options[which]}" else label
+                        text = newCaption
+                        contentDescription = newCaption
+                        onSelected(which)
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton(getString(R.string.cancel_button), null)
+                    .show()
+            }
+        }
+        return button
+    }
+
+    // Slider na may minus/plus at numeric na field. Agad nase-save ang value.
+    private fun sliderRow(slider: SeekBar, label: String, min: Int = 25, onValue: (Int) -> Unit): LinearLayout {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val offset = if (min == 25) 25 else 0
+        val maxPercent = if (min == 25) 300 else 100
+        sliderMeta[slider] = offset to onValue
+
+        val valueField = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText((slider.progress + offset).toString())
+            setSingleLine(true)
+        }
+
         val minusButton = Button(this).apply {
             text = "-"
             contentDescription = getString(R.string.slider_decrease)
-            setOnClickListener { adjustSlider(slider, -sliderStep) }
+            setOnClickListener { adjustSlider(slider, -SLIDER_STEP) }
         }
         val plusButton = Button(this).apply {
             text = "+"
             contentDescription = getString(R.string.slider_increase)
-            setOnClickListener { adjustSlider(slider, sliderStep) }
+            setOnClickListener { adjustSlider(slider, SLIDER_STEP) }
         }
 
         slider.contentDescription = label
         slider.isFocusable = true
         slider.isFocusableInTouchMode = true
 
-        // Subaybayan ang accessibility-focused na slider para sa volume key.
         slider.accessibilityDelegate = object : android.view.View.AccessibilityDelegate() {
             override fun sendAccessibilityEvent(host: android.view.View, eventType: Int) {
                 when (eventType) {
@@ -515,36 +560,37 @@ class SettingsActivity : Activity() {
             }
         }
 
-        // I-sync ang slider at ang numeric na field.
-        slider.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
-                val percent = progress + 25
-                slider.contentDescription = "$label, $percent%"
+        slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, progress: Int, fromUser: Boolean) {
+                val percent = progress + offset
+                slider.contentDescription = "$label, $percent"
                 if (valueField.text.toString() != percent.toString()) {
                     valueField.setText(percent.toString())
                 }
-                // Ang anunsyo ay ginagawa sa interaction point (buttons/numeric/drag)
-                // para hindi mag-double kapag volume key ang nag-trigger.
+                if (fromUser) onValue(percent)
             }
-            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
-            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
-                val p = sb.progress + 25
-                slider.announceForAccessibility("$p%")
-                ScreenTalkService.announcePercent(p)
+
+            override fun onStartTrackingTouch(sb: SeekBar) {}
+
+            override fun onStopTrackingTouch(sb: SeekBar) {
+                val percent = sb.progress + offset
+                slider.announceForAccessibility("$percent")
+                ScreenTalkService.announcePercent(percent)
+                onValue(percent)
             }
         })
 
-        // Pag-commit ng numeric na input, i-apply sa slider.
         val applyInput = {
             val typed = valueField.text.toString().toIntOrNull()
             if (typed != null) {
-                val clamped = typed.coerceIn(25, 300)
-                slider.progress = clamped - 25
+                val clamped = typed.coerceIn(min, maxPercent)
+                slider.progress = clamped - offset
                 valueField.setText(clamped.toString())
-                slider.announceForAccessibility("$clamped%")
+                onValue(clamped)
+                slider.announceForAccessibility("$clamped")
                 ScreenTalkService.announcePercent(clamped)
             } else {
-                valueField.setText((slider.progress + 25).toString())
+                valueField.setText((slider.progress + offset).toString())
             }
         }
         valueField.setOnEditorActionListener { _, actionId, _ ->
@@ -562,31 +608,53 @@ class SettingsActivity : Activity() {
     }
 
     private fun adjustSlider(slider: SeekBar, delta: Int) {
+        val meta = sliderMeta[slider]
+        val offset = meta?.first ?: 25
         val newValue = (slider.progress + delta).coerceIn(0, slider.max)
         slider.progress = newValue
-        val percent = newValue + 25
-        slider.announceForAccessibility("$percent%")
+        val percent = newValue + offset
+        meta?.second?.invoke(percent)
+        slider.announceForAccessibility("$percent")
         ScreenTalkService.announcePercent(percent)
     }
 
+    private fun loadSavedEngineIndices() {
+        val savedEngine = prefs.getString("engine", null)
+        engineIndex = if (savedEngine != null) {
+            engines.indexOfFirst { it.packageName == savedEngine }.coerceAtLeast(0)
+        } else {
+            val suggested = EngineUtils.pickDefault(engines)
+            engines.indexOf(suggested).coerceAtLeast(0)
+        }
 
+        val savedSecondary = prefs.getString("secondary_engine", null)
+        secondaryIndex = if (savedSecondary != null) {
+            engines.indexOfFirst { it.packageName == savedSecondary }.let { if (it >= 0) it + 1 else 0 }
+        } else 0
+    }
 
-    private fun saveCurrentGesturesToScheme() {
-        val schemeIdx = gestureSchemeSpinner.selectedItemPosition
-        if (schemeIdx !in schemeIds.indices) return
-        val scheme = schemeIds[schemeIdx]
-
+    private fun saveGesture(key: String, action: String) {
         val editor = prefs.edit()
+        editor.putString(key, action)
+        val scheme = prefs.getString("active_gesture_scheme", "A") ?: "A"
+        editor.putString("scheme_${scheme}_$key", action)
+        editor.apply()
+    }
+
+    private fun refreshGestureButtons() {
+        val scheme = prefs.getString("active_gesture_scheme", "A") ?: "A"
         for (i in gestureKeys.indices) {
-            val (key, _) = gestureKeys[i]
-            val selected = gestureSpinners[i].selectedItemPosition
-            if (selected in actionIds.indices) {
-                editor.putString("scheme_${scheme}_$key", actionIds[selected])
+            if (i >= gestureButtons.size) return
+            val (key, defaultAction) = gestureKeys[i]
+            val saved = prefs.getString("scheme_${scheme}_$key", prefs.getString(key, defaultAction))
+            val index = actionIds.indexOf(saved)
+            if (index >= 0) {
+                val label = getString(gestureLabelsRes[i])
+                val actionLabel = getString(actionLabelsRes[index])
+                gestureButtons[i].text = "$label: $actionLabel"
+                gestureButtons[i].contentDescription = "$label: $actionLabel"
             }
         }
-        editor.putString("active_gesture_scheme", scheme)
-        editor.apply()
-        Toast.makeText(this, getString(R.string.scheme_saved), Toast.LENGTH_SHORT).show()
     }
 
     private fun requestCallerReadingPermissions() {
@@ -631,144 +699,32 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun loadEngines() {
-        engines = EngineUtils.listEngines(packageManager)
-        val names = engines.map { it.label }.toMutableList()
-        if (names.isEmpty()) names.add("Default")
-
-        engineSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
-
-        val savedEngine = prefs.getString("engine", null)
-        if (savedEngine != null) {
-            val savedIndex = engines.indexOfFirst { it.packageName == savedEngine }
-            if (savedIndex >= 0) engineSpinner.setSelection(savedIndex)
-        } else {
-            val suggested = EngineUtils.pickDefault(engines)
-            val suggestedIndex = engines.indexOf(suggested)
-            if (suggestedIndex >= 0) engineSpinner.setSelection(suggestedIndex)
-
-            val onlyGoogle = engines.size <= 1 || engines.all { it.packageName.contains("google", ignoreCase = true) }
-            engineNote.text = if (onlyGoogle) {
-                getString(R.string.engine_note_google_only)
-            } else {
-                getString(R.string.engine_note_auto_selected)
-            }
-        }
-
-        val secondaryNames = mutableListOf(getString(R.string.secondary_engine_none))
-        secondaryNames.addAll(engines.map { it.label })
-        secondaryEngineSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, secondaryNames)
-
-        val savedSecondary = prefs.getString("secondary_engine", null)
-        if (savedSecondary != null) {
-            val idx = engines.indexOfFirst { it.packageName == savedSecondary }
-            if (idx >= 0) secondaryEngineSpinner.setSelection(idx + 1)
-        } else {
-            secondaryEngineSpinner.setSelection(0)
-        }
-    }
-
     private var testEnginePackage: String? = null
 
     private fun testVoice() {
         val rate = (rateBar.progress + 25) / 100f
         val pitch = (pitchBar.progress + 25) / 100f
 
-        val selectedIndex = engineSpinner.selectedItemPosition
-        val selectedPackage = if (selectedIndex in engines.indices) engines[selectedIndex].packageName else null
+        val selectedPackage = if (engineIndex in engines.indices) engines[engineIndex].packageName else null
 
         if (selectedPackage != testEnginePackage || tts == null) {
             testEnginePackage = selectedPackage
             tts?.stop()
             tts?.shutdown()
-            tts = if (selectedPackage != null) {
-                TextToSpeech(this, { status ->
-                    if (status == TextToSpeech.SUCCESS) {
-                        tts?.setSpeechRate(rate)
-                        tts?.setPitch(pitch)
-                        tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
-                    }
-                }, selectedPackage)
-            } else {
-                TextToSpeech(this) { status ->
-                    if (status == TextToSpeech.SUCCESS) {
-                        tts?.setSpeechRate(rate)
-                        tts?.setPitch(pitch)
-                        tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
-                    }
+            val listener = { status: Int ->
+                if (status == TextToSpeech.SUCCESS) {
+                    tts?.setSpeechRate(rate)
+                    tts?.setPitch(pitch)
+                    tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
                 }
             }
+            tts = if (selectedPackage != null) TextToSpeech(this, listener, selectedPackage)
+            else TextToSpeech(this, listener)
         } else {
             tts?.setSpeechRate(rate)
             tts?.setPitch(pitch)
             tts?.speak(getString(R.string.test_voice_text), TextToSpeech.QUEUE_FLUSH, null, "test")
         }
-    }
-
-    private fun saveSettings() {
-        val rate = (rateBar.progress + 25) / 100f
-        val pitch = (pitchBar.progress + 25) / 100f
-        val editor = prefs.edit()
-
-        editor.putFloat("rate", rate)
-        editor.putFloat("pitch", pitch)
-        editor.putString("developer_api_key", developerKeyField.text.toString())
-
-        editor.putBoolean("elements_reading_enabled", allowElementsCheck.isChecked)
-        editor.putBoolean("auto_read_notifications", autoReadNotifCheck.isChecked)
-        editor.putBoolean("invert_gestures", invertGesturesCheck.isChecked)
-        editor.putBoolean("use_custom_gestures", useCustomGesturesCheck.isChecked)
-        val schemeIdx = gestureSchemeSpinner.selectedItemPosition
-        if (schemeIdx in schemeIds.indices) {
-            editor.putString("active_gesture_scheme", schemeIds[schemeIdx])
-        }
-
-        editor.putBoolean("touch_exploration", touchExploreCheck.isChecked)
-        editor.putBoolean("feedback_sound", feedbackSoundCheck.isChecked)
-        editor.putInt("feedback_volume", feedbackVolumeBar.progress)
-        val soundSchemeIdx = soundSchemeSpinner.selectedItemPosition
-        if (soundSchemeIdx in soundSchemeIds.indices) editor.putString("sound_scheme", soundSchemeIds[soundSchemeIdx])
-
-        editor.putBoolean("read_emoji", readEmojiCheck.isChecked)
-        editor.putString("word_exclusions", wordExclusionsField.text.toString())
-        val symbolIdx = symbolHandlingSpinner.selectedItemPosition
-        if (symbolIdx in symbolModeIds.indices) editor.putString("symbol_handling", symbolModeIds[symbolIdx])
-        val granIdx = granularitySpinner.selectedItemPosition
-        if (granIdx in granularityIds.indices) editor.putString("reading_granularity", granularityIds[granIdx])
-        val numIdx = numberReadingSpinner.selectedItemPosition
-        if (numIdx in numberModeIds.indices) editor.putString("number_reading_mode", numberModeIds[numIdx])
-
-        editor.putBoolean("time_announce_enabled", timeAnnounceCheck.isChecked)
-        val intervalIdx = intervalSpinner.selectedItemPosition
-        if (intervalIdx in intervalMinutesValues.indices) {
-            editor.putInt("time_announce_interval", intervalMinutesValues[intervalIdx])
-        }
-
-        editor.putBoolean("caller_reading_enabled", callerReadingCheck.isChecked)
-
-        val selectedIndex = engineSpinner.selectedItemPosition
-        if (selectedIndex >= 0 && selectedIndex < engines.size) {
-            editor.putString("engine", engines[selectedIndex].packageName)
-        }
-
-        val secondaryIndex = secondaryEngineSpinner.selectedItemPosition
-        if (secondaryIndex == 0) {
-            editor.remove("secondary_engine")
-        } else if (secondaryIndex - 1 in engines.indices) {
-            editor.putString("secondary_engine", engines[secondaryIndex - 1].packageName)
-        }
-
-        for (i in gestureKeys.indices) {
-            val (key, _) = gestureKeys[i]
-            val selected = gestureSpinners[i].selectedItemPosition
-            if (selected in actionIds.indices) {
-                editor.putString(key, actionIds[selected])
-            }
-        }
-
-        editor.apply()
-        engineNote.text = ""
-        Toast.makeText(this, getString(R.string.saved_message), Toast.LENGTH_SHORT).show()
     }
 
     override fun onDestroy() {

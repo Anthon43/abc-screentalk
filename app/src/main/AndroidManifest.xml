@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Para makapagsalita ng "Screen locked" kahit natutulog agad ang phone.
+         Ang wake lock ay 4 na segundo lang. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- Para sa "Update Now": kailangan itong aprubahan ng user nang isang beses
          sa Settings bago makapag-alok ang app ng Install dialog nang direkta -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -32,6 +36,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -41,18 +46,22 @@
 
         <activity
             android:name=".TutorialActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <activity
             android:name=".SettingsActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <activity
             android:name=".AboutActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <activity
             android:name=".WhatsNewActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <service
